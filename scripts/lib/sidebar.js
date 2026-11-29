@@ -6,7 +6,9 @@
 // 返回嵌套节点 [{ title, file, dir, kids: [] }]：
 //   file = 文章文件名（不含 .md，如 '0325_Media_Image'）；dir = true 表示没有链接的分组
 //   指向非文章的链接（如 /hist 的 Wiki History）会被丢弃，它的子节点上提一级
-const LINK = /^(\s*)[-*+]\s+\[([^\]]*)\]\(\s*([^)\s]*)[^)]*\)/;
+// 链接文字允许再嵌一层链接（如 [[Linux RoadMap](https://…)](/0130_Linux_RoadMap)），
+// 所以文字部分用贪婪匹配，目标取行尾最后一个 (…)
+const LINK = /^(\s*)[-*+]\s+\[(.*)\]\(\s*([^)\s]*)[^)]*\)\s*$/;
 const TEXT = /^(\s*)[-*+]\s+(.+?)\s*$/;
 const ARTICLE = /^\d{4}_/;
 
@@ -27,7 +29,7 @@ export function parseSidebar(text) {
     let node;
     if (m) {
       const file = sidebarFile(m[3]);
-      node = { title: m[2].trim(), file, dir: false, drop: !file, kids: [] };
+      node = { title: m[2].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim(), file, dir: false, drop: !file, kids: [] };   // 嵌套的链接只留文字
     } else if ((m = line.match(TEXT))) {
       node = { title: m[2].replace(/[*_`]/g, '').trim(), file: '', dir: true, drop: false, kids: [] };
     } else continue;

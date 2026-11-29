@@ -192,7 +192,7 @@
   if ($('pre.mermaid')) {
     import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then((m) => {
       m.default.initialize({ startOnLoad: false, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default' });
-      m.default.run({ querySelector: 'pre.mermaid' });
+      Promise.resolve(m.default.run({ querySelector: 'pre.mermaid' })).then(() => window.kgZoom && window.kgZoom(document));
     });
   }
   if ($('.markmap')) {
@@ -642,3 +642,104 @@ document.querySelectorAll('.embed-code[data-src]').forEach((el) => {
     .then((t) => { code.textContent = t.length > 200000 ? t.slice(0, 200000) + '\n…（内容过长，已截断）' : t; })
     .catch(() => { code.textContent = '加载失败，请点下方链接在新窗口打开'; });
 });
+
+// ---- mermaid 图点击放大：全屏查看；滚轮 / 双指缩放（以指针位置为中心），拖动平移，Esc 关闭 ----
+window.kgZoom = (root) => {
+  root.querySelectorAll('pre.mermaid').forEach((pre) => {
+    const svg = pre.querySelector('svg');
+    if (!svg || pre.dataset.zoom) return;
+    pre.dataset.zoom = '1';
+    pre.classList.add('zoomable');
+    pre.title = '点击放大';
+    pre.addEventListener('click', () => openZoom(svg));
+  });
+
+  function openZoom(src) {
+    // 图的原始尺寸：优先 viewBox，其次实际渲染尺寸
+    const vb = src.viewBox && src.viewBox.baseVal;
+    const r0 = src.getBoundingClientRect();
+    const W0 = vb && vb.width ? vb.width : r0.width, H0 = vb && vb.height ? vb.height : r0.height;
+    const s = src.cloneNode(true);
+    s.removeAttribute('style');
+    s.setAttribute('width', W0);
+    s.setAttribute('height', H0);
+
+    const ov = document.createElement('div');
+    ov.className = 'kg-zoom';
+    ov.innerHTML = '<div class="kg-zoom-bar"><button type="button" data-a="in" title="放大">＋</button><button type="button" data-a="out" title="缩小">－</button><button type="button" data-a="fit" title="适应屏幕">适应</button><button type="button" data-a="one" title="原始大小">1:1</button><button type="button" data-a="x" title="关闭 (Esc)">✕</button></div><div class="kg-zoom-stage"><div class="kg-zoom-inner"></div></div>';
+    const stage = ov.querySelector('.kg-zoom-stage'), inner = ov.querySelector('.kg-zoom-inner');
+    inner.append(s);
+    document.body.append(ov);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    let k = 1, x = 0, y = 0, fitK = 1;
+    const apply = () => { inner.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+    const fit = () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      fitK = Math.min((w - 32) / W0, (h - 32) / H0);
+      k = fitK; x = (w - W0 * k) / 2; y = (h - H0 * k) / 2;
+      apply();
+    };
+    // 以 (cx, cy)（相对舞台）为中心缩放到 nk；限制在 [适应的一半, 16 倍]
+    const zoomAt = (cx, cy, nk) => {
+      nk = Math.max(fitK * 0.5, Math.min(16, nk));
+      x = cx - (cx - x) * (nk / k);
+      y = cy - (cy - y) * (nk / k);
+      k = nk;
+      apply();
+    };
+    const center = () => [stage.clientWidth / 2, stage.clientHeight / 2];
+    fit();
+
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      removeEventListener('resize', fit);
+      document.body.style.overflow = prevOverflow;
+      ov.remove();
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    addEventListener('resize', fit);
+
+    ov.querySelector('.kg-zoom-bar').addEventListener('click', (e) => {
+      const a = e.target.dataset.a;
+      if (a === 'x') close();
+      else if (a === 'fit') fit();
+      else if (a === 'in') zoomAt(...center(), k * 1.25);
+      else if (a === 'out') zoomAt(...center(), k / 1.25);
+      else if (a === 'one') zoomAt(...center(), 1);
+    });
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const b = stage.getBoundingClientRect();
+      zoomAt(e.clientX - b.left, e.clientY - b.top, k * Math.exp(-e.deltaY * 0.0015));
+    }, { passive: false });
+    stage.addEventListener('dblclick', (e) => {
+      const b = stage.getBoundingClientRect();
+      if (k > fitK * 1.05) fit(); else zoomAt(e.clientX - b.left, e.clientY - b.top, Math.max(1, fitK * 2.5));
+    });
+
+    // 指针：一个手指/鼠标拖动平移；两个手指捏合缩放
+    const pts = new Map();
+    let pinch = 0;
+    stage.addEventListener('pointerdown', (e) => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
+    stage.addEventListener('pointermove', (e) => {
+      const p = pts.get(e.pointerId);
+      if (!p) return;
+      const n = [e.clientX, e.clientY];
+      if (pts.size === 1) { x += n[0] - p[0]; y += n[1] - p[1]; pts.set(e.pointerId, n); apply(); return; }
+      pts.set(e.pointerId, n);
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) {
+        const bb = stage.getBoundingClientRect();
+        zoomAt((a[0] + b[0]) / 2 - bb.left, (a[1] + b[1]) / 2 - bb.top, k * (d / pinch));
+      }
+      pinch = d;
+    });
+    const up = (e) => { pts.delete(e.pointerId); pinch = 0; };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+  }
+};

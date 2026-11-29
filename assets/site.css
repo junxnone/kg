@@ -294,3 +294,18 @@ svg.fb-lines{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
   .fb-gname{flex:none}
   .fb-head{font-size:13px;padding:8px 12px}
 }
+
+/* mermaid 图：点击放大 */
+pre.mermaid{position:relative}
+pre.mermaid.zoomable{cursor:zoom-in}
+pre.mermaid.zoomable::after{content:"🔍 点击放大";position:absolute;top:6px;right:8px;padding:0 8px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);font-size:12px;color:var(--sub);opacity:0;transition:opacity .2s;pointer-events:none}
+pre.mermaid.zoomable:hover::after{opacity:.9}
+@media(hover:none){pre.mermaid.zoomable::after{opacity:.75}}
+.kg-zoom{position:fixed;inset:0;z-index:100;background:var(--bg)}
+.kg-zoom-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+.kg-zoom-stage:active{cursor:grabbing}
+.kg-zoom-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.kg-zoom-inner svg{display:block;max-width:none}
+.kg-zoom-bar{position:absolute;top:10px;right:10px;z-index:2;display:flex;gap:6px;padding:4px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.kg-zoom-bar button{min-width:34px;height:32px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
+.kg-zoom-bar button:hover{border-color:var(--accent);color:var(--accent)}

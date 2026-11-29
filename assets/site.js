@@ -674,7 +674,15 @@ window.kgZoom = (root) => {
     document.body.style.overflow = 'hidden';
 
     let k = 1, x = 0, y = 0, fitK = 1;
-    const apply = () => { inner.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+    // 缩放时改 SVG 的宽高（矢量重新渲染，始终清晰），transform 只用来平移；
+    // 用 transform: scale 会让浏览器把图当位图拉伸，放大后发糊
+    if (!s.getAttribute('viewBox')) s.setAttribute('viewBox', `0 0 ${W0} ${H0}`);
+    const MAX_PX = 30000; // 浏览器对超大元素的渲染有上限
+    const apply = () => {
+      s.setAttribute('width', W0 * k);
+      s.setAttribute('height', H0 * k);
+      inner.style.transform = `translate(${x}px,${y}px)`;
+    };
     const fit = () => {
       const w = stage.clientWidth, h = stage.clientHeight;
       fitK = Math.min((w - 32) / W0, (h - 32) / H0);
@@ -683,7 +691,7 @@ window.kgZoom = (root) => {
     };
     // 以 (cx, cy)（相对舞台）为中心缩放到 nk；限制在 [适应的一半, 16 倍]
     const zoomAt = (cx, cy, nk) => {
-      nk = Math.max(fitK * 0.5, Math.min(16, nk));
+      nk = Math.max(fitK * 0.5, Math.min(16, MAX_PX / W0, MAX_PX / H0, nk));
       x = cx - (cx - x) * (nk / k);
       y = cy - (cy - y) * (nk / k);
       k = nk;

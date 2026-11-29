@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cfg from '../site.config.js';
-import { readRepo } from './lib/parse.js';
+import { readRepo, readSidebar } from './lib/parse.js';
 import { createMarkdown, render, makeResolver } from './lib/markdown.js';
 import { buildTree, treeJson, treeHtml } from './lib/tree.js';
 import { genKgJson } from './lib/kg.js';
@@ -80,7 +80,11 @@ for (const t of tags.keys()) {
 }
 const tagFile = (t) => encodeURIComponent(tagFiles.get(t));
 
-// 3. 文章页
+// 3. 目录树：有 _sidebar.md 就按它建（层级和顺序都以 sidebar 为准）；同时给每篇文章记 a.trail（面包屑用），所以要先于文章页
+const sidebars = Object.fromEntries(cfg.repos.map((r) => [r.name, readSidebar(SRC, r)]));
+const roots = buildTree(cfg, articles, sidebars);
+
+// 文章页
 const md = createMarkdown();
 const resolve = makeResolver(articles, cfg.basePath);
 const stats = { math: 0, mathFail: 0 };
@@ -90,7 +94,6 @@ for (const a of articles) {
 }
 
 // 4. 树 / 标签 / 首页 / 搜索 / 图谱
-const roots = buildTree(cfg, articles);
 write('tree.json', JSON.stringify(treeJson(cfg, roots)));
 write('random.json', JSON.stringify(articles.map((a) => `${a.repo}/${encodeURIComponent(a.file)}.html`)));
 write('tree.html', T.treePage(cfg, treeHtml(cfg, roots)));

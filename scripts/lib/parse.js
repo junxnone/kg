@@ -19,6 +19,12 @@ export function readRepo(srcDir, repo) {
   return out;
 }
 
+// 读取 docs/_sidebar.md 原文（docsify 侧边栏，由 autosidebar 生成）；不存在返回 ''
+export function readSidebar(srcDir, repo) {
+  const f = path.join(srcDir, repo.name, 'docs', '_sidebar.md');
+  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+}
+
 // wiki_issue2md 写的表格头（不是 YAML）：
 // ---\nTitle | x\n-- | --\nCreated @ | `..`\nUpdated @| `..`\nLabels | `a, b`\nEdit @| [here](url)\n\n---
 export function parseDoc(text, repo, file, num, rest) {

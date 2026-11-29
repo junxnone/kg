@@ -1,14 +1,55 @@
 import { articleHref } from './markdown.js';
 import { esc } from './util.js';
+import { parseSidebar } from './sidebar.js';
 
 const cmp = (a, b) => a.localeCompare(b, 'zh-Hans-CN', { numeric: true });
 
-// repo → 路径段嵌套树。同一路径出现多篇（issue 改名遗留等）时，后者追加 "(NNNN)" 区分
-export function buildTree(cfg, articles) {
+// 按 _sidebar.md 建树：层级和顺序都以 sidebar 为准（node.ordered = true，输出时不再排序）。
+// - sidebar 里指向不存在文章的条目：跳过，子条目上提
+// - 同一篇文章在 sidebar 里出现多次：只保留第一处（避免篇数重复计算）
+// - 没出现在 sidebar 里的文章（比如刚建的 issue，sidebar 还没更新）：放进末尾的"未收录"分组，按文件名排序
+// 同时给每篇文章记 a.trail（sidebar 里它的祖先标题），面包屑和列表用
+function fromSidebar(repo, text, mine) {
+  const byFile = new Map(mine.map((a) => [a.file, a]));
+  const used = new Set();
+  const mk = (name, title, art) => ({ name, title, art, kids: new Map(), repo: repo.name, ordered: true });
+  const root = mk(repo.name, repo.title, null);
+  const add = (parent, sn, trail) => {
+    let art = null, key;
+    if (sn.file) {
+      art = byFile.get(sn.file);
+      if (!art || used.has(sn.file)) { sn.kids.forEach((k) => add(parent, k, trail)); return; }
+      used.add(sn.file);
+      key = sn.file;
+    } else key = `\u0000${sn.title}`;
+    if (parent.kids.has(key)) key += `#${parent.kids.size}`;
+    const node = mk(key, art ? art.title : sn.title, art);
+    parent.kids.set(key, node);
+    if (art) art.trail = trail;
+    sn.kids.forEach((k) => add(node, k, trail.concat(node.title)));
+  };
+  parseSidebar(text).forEach((n) => add(root, n, []));
+  const rest = mine.filter((a) => !used.has(a.file)).sort((a, b) => cmp(a.file, b.file));
+  if (rest.length) {
+    const g = mk('\u0000未收录', '未收录到 sidebar', null);
+    for (const a of rest) { g.kids.set(a.file, mk(a.file, a.title, a)); a.trail = [g.title]; }
+    root.kids.set(g.name, g);
+    console.warn(`! ${repo.name}: ${rest.length} 篇文章不在 _sidebar.md 里，放入"未收录到 sidebar"`);
+  }
+  return root;
+}
+
+// repo → 树。有 _sidebar.md（sidebars[repo.name]）就按它建；没有就按文件名的路径段嵌套，
+// 同一路径出现多篇（issue 改名遗留等）时，后者追加 "(NNNN)" 区分
+export function buildTree(cfg, articles, sidebars = {}) {
   const roots = [];
   for (const repo of cfg.repos) {
-    const root = { name: repo.name, title: repo.title, art: null, kids: new Map(), repo: repo.name };
     const mine = articles.filter((a) => a.repo === repo.name).sort((a, b) => cmp(a.segs.join('/'), b.segs.join('/')));
+    if (sidebars[repo.name] && parseSidebar(sidebars[repo.name]).length) {
+      roots.push(fromSidebar(repo, sidebars[repo.name], mine));
+      continue;
+    }
+    const root = { name: repo.name, title: repo.title, art: null, kids: new Map(), repo: repo.name };
     for (const a of mine) {
       let node = root;
       a.segs.forEach((seg, i) => {
@@ -35,7 +76,8 @@ export function buildTree(cfg, articles) {
   return roots;
 }
 
-const sortedKids = (n) => [...n.kids.values()].sort((a, b) => cmp(a.name, b.name));
+// 按 sidebar 建的节点保持 sidebar 里的顺序；按文件名建的节点按名字排序
+const sortedKids = (n) => (n.ordered ? [...n.kids.values()] : [...n.kids.values()].sort((a, b) => cmp(a.name, b.name)));
 
 export const countArts = (n) => (n.art ? 1 : 0) + sortedKids(n).reduce((s, k) => s + countArts(k), 0);
 

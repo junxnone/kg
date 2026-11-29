@@ -54,9 +54,12 @@ ${tocHtml}
 const chips = (cfg, tags, tagFile) =>
   tags.map((t) => `<a class="chip" href="${cfg.basePath}tags/${tagFile(t)}.html">${esc(t)}</a>`).join('');
 
+// 文章的上级路径：优先用 sidebar 里它的祖先标题（buildTree 记的 a.trail），没有 sidebar 时用文件名路径段
+const trailOf = (a) => a.trail || a.segs.slice(0, -1);
+
 export function articlePage(cfg, a, r, tags, tagFile) {
   const repo = cfg.repos.find((x) => x.name === a.repo);
-  const crumbs = [`<a href="${cfg.basePath}tree.html#${enc(a.repo)}">${esc(repo.title)}</a>`, ...a.segs.slice(0, -1).map(esc)].join(' › ');
+  const crumbs = [`<a href="${cfg.basePath}tree.html#${enc(a.repo)}">${esc(repo.title)}</a>`, ...trailOf(a).map(esc)].join(' › ');
   const labels = a.labels.map((l) => `<meta data-pagefind-filter="label" content="${esc(l)}">`).join('');
   const body = `<article data-pagefind-body>
 <meta data-pagefind-filter="repo" content="${esc(a.repo)}">${labels}
@@ -73,7 +76,7 @@ export function articlePage(cfg, a, r, tags, tagFile) {
 }
 
 const li = (cfg, a, extra = '') =>
-  `<li><a href="${articleHref(cfg.basePath, a)}">${esc(a.title)}</a> <span class="sub">${esc(a.repo)} › ${esc(a.segs.slice(0, -1).join(' › '))}</span>${extra}</li>`;
+  `<li><a href="${articleHref(cfg.basePath, a)}">${esc(a.title)}</a> <span class="sub">${esc(a.repo)} › ${esc(trailOf(a).join(' › '))}</span>${extra}</li>`;
 
 export function articleList(cfg, items, field = 'updated') {
   return `<ul class="list">${items.map((a) => li(cfg, a, `<time>${day(a[field] || a.created)}</time>`)).join('')}</ul>`;

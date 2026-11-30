@@ -334,3 +334,8 @@ pre.mermaid.zoomable:hover::after{opacity:.9}
 .kg-mm:hover .mm-zoom,.mm-zoom:focus-visible{opacity:.9}
 @media(hover:none){.mm-zoom{opacity:.8}}
 [data-theme=dark] .markmap,[data-theme=dark] .kg-zoom{--markmap-text-color:#d7dae0;--markmap-code-bg:#222831;--markmap-code-color:#d7dae0;--markmap-a-color:#6ea8ff;--markmap-a-hover-color:#9bc2ff;--markmap-circle-open-bg:#1b1e22}
+
+/* 文章头部右侧：MarkMap 按钮 + Edit 按钮 */
+.head-actions{display:flex;gap:8px;align-items:center;flex:none}
+button.edit-btn{background:transparent;color:var(--fg);font:inherit;cursor:pointer}
+button.edit-btn:disabled{opacity:.5;cursor:default}

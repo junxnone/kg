@@ -195,15 +195,18 @@
       Promise.resolve(m.default.run({ querySelector: 'pre.mermaid' })).then(() => window.kgZoom && window.kgZoom(document));
     });
   }
-  if ($('.markmap')) {
-    // manual: autoloader 只负责加载 d3 / markmap 的库并暴露 ready，渲染由 window.kgMarkmap 自己做（自适应高度、点击放大）
+  // 按需加载 markmap 的库（只加载一次）：manual 模式下 autoloader 只负责加载 d3 / markmap 并暴露 ready，
+  // 渲染由 window.kgMarkmap（页面里的 markmap 块）和 window.kgMarkmapFull（全屏）自己做
+  window.kgLoadMarkmap = () => window.__kgMmReady || (window.__kgMmReady = new Promise((resolve, reject) => {
     window.markmap = window.markmap || {};
     window.markmap.autoLoader = Object.assign(window.markmap.autoLoader || {}, { manual: true });
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/markmap-autoloader@0.18';
-    s.onload = () => window.markmap.autoLoader.ready.then(() => window.kgMarkmap && window.kgMarkmap(document));
+    s.onload = () => window.markmap.autoLoader.ready.then(resolve, reject);
+    s.onerror = reject;
     document.head.append(s);
-  }
+  }));
+  if ($('.markmap')) window.kgLoadMarkmap().then(() => window.kgMarkmap && window.kgMarkmap(document));
 })();
 
 // ---- docsify 式侧边栏开关 / aiwiki 式 TOC / 回到顶部 ----
@@ -839,7 +842,7 @@ window.kgMarkmap = (root) => {
     const svg = el.querySelector('svg');
     // duration: 0 关掉过渡动画（节点直接到位，折叠展开也更干脆）
     const mm = new Markmap(svg, { ...opts, embedGlobalCSS: false, zoom: false, pan: false, maxInitialScale: 1.2, duration: 0 });
-    el.querySelector('.mm-zoom').addEventListener('click', () => openFull(content));
+    el.querySelector('.mm-zoom').addEventListener('click', () => window.kgMarkmapFull(() => build(content)));
 
     // 高度按内容：内容自然高度 × 为适应栏宽所需的缩放，限制在 [180px, 屏幕高度的 75%]
     const size = () => {
@@ -859,27 +862,85 @@ window.kgMarkmap = (root) => {
     addEventListener('resize', () => { clearTimeout(t); t = setTimeout(size, 150); });
   });
 
-  function openFull(content) {
-    const ov = document.createElement('div');
-    ov.className = 'kg-zoom';
-    ov.innerHTML = '<svg class="kg-mm-full"></svg><div class="kg-zoom-bar"><button type="button" data-a="in" title="放大">＋</button><button type="button" data-a="out" title="缩小">－</button><button type="button" data-a="fit" title="适应屏幕">适应</button><button type="button" data-a="x" title="关闭 (Esc)">✕</button></div>';
-    document.body.append(ov);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const { data, opts } = build(content);
-    const mm = new Markmap(ov.querySelector('svg'), { ...opts, embedGlobalCSS: false, maxInitialScale: 2, duration: 0 });
-    mm.setData(data).then(() => mm.fit());
-    const fit = () => mm.fit();
-    const close = () => { document.removeEventListener('keydown', onKey); removeEventListener('resize', fit); document.body.style.overflow = prev; ov.remove(); };
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onKey);
-    addEventListener('resize', fit);
-    ov.querySelector('.kg-zoom-bar').addEventListener('click', (e) => {
-      const a = e.target.dataset.a;
-      if (a === 'x') close();
-      else if (a === 'fit') mm.fit();
-      else if (a === 'in') mm.rescale(1.25);
-      else if (a === 'out') mm.rescale(0.8);
-    });
-  }
 };
+
+// markmap 全屏查看（缩放 / 平移 / 适应 / 关闭）。make() 每次返回新的 { data, opts }：Markmap 会在数据上记录折叠状态，不能共用
+window.kgMarkmapFull = (make) => {
+  const { Markmap } = window.markmap;
+  const ov = document.createElement('div');
+  ov.className = 'kg-zoom';
+  ov.innerHTML = '<svg class="kg-mm-full"></svg><div class="kg-zoom-bar"><button type="button" data-a="in" title="放大">＋</button><button type="button" data-a="out" title="缩小">－</button><button type="button" data-a="fit" title="适应屏幕">适应</button><button type="button" data-a="x" title="关闭 (Esc)">✕</button></div>';
+  document.body.append(ov);
+  const prev = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  const { data, opts } = make();
+  const mm = new Markmap(ov.querySelector('svg'), { ...opts, embedGlobalCSS: false, maxInitialScale: 2, duration: 0 });
+  mm.setData(data).then(() => mm.fit());
+  const fit = () => mm.fit();
+  const close = () => { document.removeEventListener('keydown', onKey); removeEventListener('resize', fit); document.body.style.overflow = prev; ov.remove(); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  addEventListener('resize', fit);
+  ov.querySelector('.kg-zoom-bar').addEventListener('click', (e) => {
+    const a = e.target.dataset.a;
+    if (a === 'x') close();
+    else if (a === 'fit') mm.fit();
+    else if (a === 'in') mm.rescale(1.25);
+    else if (a === 'out') mm.rescale(0.8);
+  });
+};
+
+// ---- 当前文章 → 脑图：用页面里的所有标题和所有列表项（每一层）生成大纲，全部展开，全屏打开 ----
+(() => {
+  const btn = document.getElementById('mm-open');
+  if (!btn) return;
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+  // 一个元素自己的文字（不含嵌套列表），空白折叠成一个空格
+  const own = (el) => {
+    const c = el.cloneNode(true);
+    c.querySelectorAll('ul,ol').forEach((e) => e.remove());
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  };
+  // 直接构造 markmap 的节点树（content 是 HTML，所以文字要转义），不经过 markdown 解析，文字里的 * _ ` 等不会被误解析
+  const build = (md, title) => {
+    const root = { content: esc(title), children: [] };
+    const stack = [{ level: 0, node: root }]; // 标题层级栈：每个标题挂在上一个更高级标题下
+    let titled = false;
+    const addList = (list, parent) => {
+      [...list.children].forEach((li) => {
+        if (li.tagName !== 'LI') return;
+        const n = { content: esc(clip(own(li), 100) || '…'), children: [] };
+        parent.children.push(n);
+        li.querySelectorAll(':scope > ul, :scope > ol').forEach((sub) => addList(sub, n));
+      });
+    };
+    [...md.children].forEach((el) => {
+      const m = /^H([1-6])$/.exec(el.tagName);
+      if (m) {
+        const level = +m[1];
+        if (level === 1 && !titled && !root.children.length) { root.content = esc(own(el)); titled = true; return; } // 文章标题做根节点
+        while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
+        const n = { content: esc(own(el)), children: [] };
+        stack[stack.length - 1].node.children.push(n);
+        stack.push({ level, node: n });
+      } else if (el.tagName === 'UL' || el.tagName === 'OL') addList(el, stack[stack.length - 1].node);
+    });
+    return root;
+  };
+
+  btn.addEventListener('click', async () => {
+    const md = document.querySelector('.md');
+    if (!md) return;
+    const title = (md.querySelector('h1') || {}).textContent || document.title.split(' · ')[0];
+    if (!build(md, title).children.length) { alert('这篇文章没有标题或列表，生成不了脑图'); return; }
+    btn.disabled = true;
+    try {
+      await window.kgLoadMarkmap();
+      window.kgMarkmapFull(() => ({ data: build(md, title), opts: { initialExpandLevel: -1, maxWidth: 320 } })); // -1：全部展开；maxWidth：长文字在 320px 处换行，避免节点拉成一长条 // -1：全部展开
+    } catch (e) {
+      alert('脑图库加载失败，请检查网络后重试');
+    }
+    btn.disabled = false;
+  });
+})();

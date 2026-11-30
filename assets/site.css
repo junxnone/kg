@@ -306,6 +306,6 @@ pre.mermaid.zoomable:hover::after{opacity:.9}
 .kg-zoom-stage:active{cursor:grabbing}
 .kg-zoom-inner{position:absolute;left:0;top:0}
 .kg-zoom-inner svg{display:block;max-width:none}
-.kg-zoom-bar{position:absolute;top:10px;right:10px;z-index:2;display:flex;gap:6px;padding:4px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.kg-zoom-bar{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;z-index:2;display:flex;gap:6px;padding:4px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .kg-zoom-bar button{min-width:34px;height:32px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
 .kg-zoom-bar button:hover{border-color:var(--accent);color:var(--accent)}

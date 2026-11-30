@@ -26,7 +26,6 @@ ${head}
 <body data-base="${b}" class="${cls}">
 <header class="top">
   <a class="brand" href="${b}">${esc(cfg.title)}</a>
-  <button id="rand" type="button" title="随机打开一篇文章" aria-label="随机文章">🎲</button>
   <nav>
     <a href="${b}tree.html">🌲 树形</a>
     <a href="${b}tags/">🏷️ 标签</a>
@@ -36,6 +35,7 @@ ${head}
     <a href="${b}graph.html">🧊 3D</a>
   </nav>
   <form class="q" action="${b}search.html"><input name="q" type="search" placeholder="搜索全部文章…" aria-label="搜索"></form>
+  <button id="rand" type="button" title="随机打开一篇文章" aria-label="随机文章">🎲</button>
 </header>
 <div class="wrap${sidebar ? ' with-side' : ''}">
 ${sidebar ? '<aside id="side"><div class="side-tools"><input id="tree-filter" type="search" placeholder="过滤文章…" autocomplete="off" aria-label="过滤文章"><button id="tree-locate" type="button" title="定位当前文章" aria-label="定位当前文章">◎</button></div><div id="tree" class="side-inner">加载中…</div></aside>' : ''}

@@ -63,7 +63,7 @@ export function articlePage(cfg, a, r, tags, tagFile) {
   const labels = a.labels.map((l) => `<meta data-pagefind-filter="label" content="${esc(l)}">`).join('');
   const body = `<article data-pagefind-body>
 <meta data-pagefind-filter="repo" content="${esc(a.repo)}">${labels}
-<div class="head"><div class="crumbs">${crumbs}</div><div class="head-actions"><button type="button" class="edit-btn" id="mm-open" title="把本文的标题和列表生成脑图（全屏，可缩放）">🔑 MarkMap</button><a class="edit-btn" href="${esc(a.edit || `https://github.com/${repo.repo}/issues/${Number(a.num)}`)}" target="_blank" rel="noopener" title="在 GitHub 打开对应 issue 编辑">✏️ Edit</a></div></div>
+<div class="head"><div class="crumbs">${crumbs}</div><div class="head-actions"><button type="button" class="edit-btn" id="mm-open" title="MarkMap：把本文的标题和列表生成脑图（全屏，可缩放）" aria-label="MarkMap">🔑 M</button><a class="edit-btn" href="${esc(a.edit || `https://github.com/${repo.repo}/issues/${Number(a.num)}`)}" target="_blank" rel="noopener" title="Edit：在 GitHub 打开对应 issue 编辑" aria-label="Edit">✏️ E</a></div></div>
 <div class="meta">
   ${a.created ? `<span>创建 ${day(a.created)}</span>` : ''}${a.updated ? `<span>更新 ${day(a.updated)}</span>` : ''}
   <span>${esc(a.repo)} #${Number(a.num)}</span>
@@ -209,7 +209,7 @@ export function roadmapPage(cfg, it) {
   const b = cfg.basePath;
   const lg = it.tree ? '' : `<span class="fb-lg done">已创建 ${it.done}</span><span class="fb-lg todo">未创建 ${it.todo}</span>`;
   const edit = it.a.edit || `https://github.com/${it.repo.repo}/issues/${Number(it.a.num)}`;
-  const body = `<div class="head"><div class="crumbs"><a href="${b}roadmap/">RoadMap</a> › ${esc(it.repo.title)}</div><a class="edit-btn" href="${esc(edit)}" target="_blank" rel="noopener" title="在 GitHub 打开对应 issue 编辑">✏️ Edit</a></div>
+  const body = `<div class="head"><div class="crumbs"><a href="${b}roadmap/">RoadMap</a> › ${esc(it.repo.title)}</div><a class="edit-btn" href="${esc(edit)}" target="_blank" rel="noopener" title="Edit：在 GitHub 打开对应 issue 编辑" aria-label="Edit">✏️ E</a></div>
 <h1>${esc(it.a.title)}</h1>
 <div class="fb-legend">${lg}<a href="${b}${it.a.repo}/${enc(it.a.file)}.html">查看原文</a></div>
 <div class="fb"><div class="fb-wrap">${it.html}</div></div>

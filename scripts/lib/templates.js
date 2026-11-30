@@ -186,7 +186,26 @@ export function graphViewPage(cfg, t) {
   const src = `${cfg.viewer3d}?json=${enc(t.json)}`;
   const body = `<div class="crumbs"><a href="${b}graph.html">3DKG</a> › ${esc(t.name)}</div>
 <iframe class="graph" src="${esc(src)}" title="${esc(t.name)}" scrolling="no" allowfullscreen></iframe>
-<p class="sub">单击节点打开文章，双击展开/折叠，右键聚焦${t.roadmap ? '；黄色节点是 RoadMap 里还没写的条目' : ''}。<a href="${esc(src)}" target="_blank" rel="noopener">全屏打开 ↗</a>${t.roadmap ? ` · <a href="${esc(t.roadmap)}">查看 RoadMap</a>` : ''}</p>`;
+<div class="graphbar">
+  <button type="button" class="edit-btn" id="graph-help-btn" aria-expanded="false" aria-controls="graph-help">帮助</button>
+  ${t.roadmap ? `<a class="edit-btn" href="${esc(t.roadmap)}">查看 RoadMap</a>` : ''}
+  <button type="button" class="edit-btn" id="graph-full-btn" data-src="${esc(src)}">全屏</button>
+</div>
+<p class="graphhelp" id="graph-help" hidden>单击节点打开文章，双击节点展开/折叠，双击空白处复位，右键点击节点聚焦${t.roadmap ? '；黄色节点是 RoadMap 里还没写的条目' : ''}。</p>
+<script>
+(() => {
+  const f = document.querySelector('iframe.graph');
+  const hb = document.getElementById('graph-help-btn'), help = document.getElementById('graph-help');
+  hb.addEventListener('click', () => { help.hidden = !help.hidden; hb.setAttribute('aria-expanded', String(!help.hidden)); });
+  const fb = document.getElementById('graph-full-btn');
+  fb.addEventListener('click', () => {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (f.requestFullscreen) f.requestFullscreen().catch(() => window.open(fb.dataset.src, '_blank', 'noopener'));
+    else window.open(fb.dataset.src, '_blank', 'noopener'); // iOS Safari 等不支持 iframe 全屏：新标签页打开查看器
+  });
+  document.addEventListener('fullscreenchange', () => { fb.textContent = document.fullscreenElement ? '退出全屏' : '全屏'; });
+})();
+</script>`;
   return layout(cfg, { title: t.name, body, cls: 'graphpage' });
 }
 

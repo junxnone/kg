@@ -392,3 +392,9 @@ body.top-hidden #side{top:0}
 #note-panel *{color:inherit}   /* 标题、提示、按钮、已有笔记、引用……全部跟随面板的蓝色 */
 #note-panel textarea::placeholder{color:var(--sub)}
 #note-panel .note-bar button:hover,#note-panel .note-foot a:hover,#note-panel .note-foot button:hover{border-color:var(--note-blue);background:color-mix(in srgb,var(--note-blue) 12%,transparent)}
+
+/* 3DKG 单图页：底部按钮条（帮助 / 查看 RoadMap / 全屏）和帮助文字 */
+.graphbar{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+.graphhelp{flex:none;margin:6px 0 0;color:var(--sub);font-size:.85em;line-height:1.6}
+.graphhelp[hidden]{display:none}
+.graphpage .crumbs{flex:none;margin:0 0 6px}

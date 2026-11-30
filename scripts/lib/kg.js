@@ -43,10 +43,10 @@ export function genRoadmapKg(cfg, it, label) {
   };
   const root = add(null, 0, `${label} KG`, `${site}${it.a.repo}/${encodeURIComponent(it.a.file)}.html`, false);
   for (const lv of it.parsed.levels) {
-    const lvId = add(root, 1, lv.title, lv.href, false);
+    const lvId = add(root, 1, `> ${lv.title}`, lv.href, false);
     for (const g of lv.groups) {
       if (!g.items.length && !it.parsed.tree) continue;
-      const gId = add(lvId, 2, g.name, g.href, false);
+      const gId = add(lvId, 2, `>> ${g.name}`, g.href, false);
       for (const x of g.items) add(gId, Math.min(3, MAX_GROUP), x.text, x.href, x.done === false);
     }
   }

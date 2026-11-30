@@ -344,3 +344,11 @@ button.edit-btn:disabled{opacity:.5;cursor:default}
 .head{flex-wrap:wrap}
 .head-actions{margin-left:auto}
 .edit-btn{display:inline-flex;align-items:center;box-sizing:border-box;min-width:max-content;font-size:.85em;line-height:1.5;font-weight:400;text-decoration:none}
+
+/* 顶栏随滚动自动收起：往下滚收起，往上滚出现；左侧边栏同步上移，不留空隙 */
+.top{transition:transform .25s ease}
+body.top-hidden .top{transform:translateY(-100%)}
+#side{transition:transform .25s,top .25s ease}
+body.top-hidden #side{top:0}
+@media(max-width:799px){body.top-hidden #side{top:auto}}
+@media(prefers-reduced-motion:reduce){.top,#side{transition:none}}

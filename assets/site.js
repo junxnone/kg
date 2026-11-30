@@ -944,3 +944,23 @@ window.kgMarkmapFull = (make) => {
     btn.disabled = false;
   });
 })();
+
+// ---- 顶栏：往下滚动时自动收起，往上滚动时再出现（在页面顶部、搜索框有焦点时始终显示）----
+(() => {
+  const body = document.body;
+  const top = document.querySelector('header.top');
+  if (!top) return;
+  let last = scrollY, acc = 0, tick = false;
+  const update = () => {
+    tick = false;
+    const y = scrollY, d = y - last;
+    last = y;
+    if (y < 60 || top.contains(document.activeElement)) { acc = 0; body.classList.remove('top-hidden'); return; }
+    // 累计同方向的滚动距离，超过 8px 才切换，避免来回抖动
+    acc = (acc > 0) === (d > 0) ? acc + d : d;
+    if (acc > 8) body.classList.add('top-hidden');
+    else if (acc < -8) body.classList.remove('top-hidden');
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+  top.addEventListener('focusin', () => body.classList.remove('top-hidden'));
+})();

@@ -378,9 +378,13 @@ body.top-hidden #side{top:0}
 .note-foot a,.note-foot button{display:inline-flex;align-items:center;box-sizing:border-box;padding:2px 10px;border:1px solid var(--bd);border-radius:4px;background:transparent;color:var(--fg);font-size:.85em;line-height:1.5;text-decoration:none;cursor:pointer;white-space:nowrap}
 .note-foot a:hover{border-color:var(--accent);color:var(--accent)}
 
-/* 笔记：面板打开时 ✎ 按钮变绿，输入框里的字也是绿色（占位提示仍是灰色） */
-:root{--note-green:#2f9e44}
-[data-theme=dark]{--note-green:#69db7c}
-#note-btn.open{color:var(--note-green);border-color:var(--note-green)}
-#note-panel textarea{color:var(--note-green);caret-color:var(--note-green)}
+/* 笔记：面板打开时 ✎ 按钮变蓝，面板里的所有文字（标题、提示、按钮、笔记内容）都是蓝色（占位提示仍是灰色） */
+:root{--note-blue:#2563eb}
+[data-theme=dark]{--note-blue:#6ea8ff}
+#note-btn.open{color:var(--note-blue);border-color:var(--note-blue)}
+#note-panel textarea{color:var(--note-blue);caret-color:var(--note-blue)}
 #note-panel textarea::placeholder{color:var(--sub)}
+#note-panel{color:var(--note-blue)}
+#note-panel *{color:inherit}   /* 标题、提示、按钮、已有笔记、引用……全部跟随面板的蓝色 */
+#note-panel textarea::placeholder{color:var(--sub)}
+#note-panel .note-bar button:hover,#note-panel .note-foot a:hover,#note-panel .note-foot button:hover{border-color:var(--note-blue);background:color-mix(in srgb,var(--note-blue) 12%,transparent)}

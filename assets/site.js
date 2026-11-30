@@ -350,7 +350,7 @@
 <textarea placeholder="记一条待办…（Ctrl+Enter 保存）" spellcheck="false"></textarea>
 <div class="note-foot"><a href="${base}notes.html">全部笔记 →</a><button type="button" data-a="x" title="关闭 (Esc)">关闭</button><button type="button" data-a="save">保存</button></div>`;
     document.body.append(btn, panel);
-    // 面板打开时 ✎ 按钮显示为绿色（无论是点按钮、选中文字弹出的"记笔记"，还是 Esc / 关闭，都根据面板的 hidden 状态同步）
+    // 面板打开时 ✎ 按钮显示为蓝色（无论是点按钮、选中文字弹出的"记笔记"，还是 Esc / 关闭，都根据面板的 hidden 状态同步）
     new MutationObserver(() => btn.classList.toggle('open', !panel.hidden)).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
     const ta = panel.querySelector('textarea'), tip = panel.querySelector('.note-tip');
     const mine = panel.querySelector('.note-mine');

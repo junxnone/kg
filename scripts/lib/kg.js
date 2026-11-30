@@ -28,7 +28,7 @@ export function genKgJson(cfg, roots) {
 }
 
 // 单个 RoadMap 的 3dkg kg.json：根 = RoadMap 文章，层次（##）→ 主题 → 条目，和鱼骨图一一对应。
-// 已创建的条目指向本站文章页；未创建的条目用白色文字、指向这张 RoadMap 的鱼骨图页。
+// 已创建的条目指向本站文章页；未创建的条目用白色文字 + 下划线、指向这张 RoadMap 的鱼骨图页。
 export function genRoadmapKg(cfg, it, label) {
   const site = cfg.siteUrl;
   const abs = (u) => (!u ? null : /^https?:/i.test(u) ? u : site + u.replace(cfg.basePath, '').replace(/^\//, ''));
@@ -38,7 +38,7 @@ export function genRoadmapKg(cfg, it, label) {
   let n = 0;
   const add = (parent, group, title, url, todo) => {
     const id = `n${n++}`;
-    nodes.push({ id, group, title, url: abs(url) || self, visible: true, expand: true, childLinks: [], ...(todo ? { textColor: TODO } : {}) });
+    nodes.push({ id, group, title, url: abs(url) || self, visible: true, expand: true, childLinks: [], ...(todo ? { textColor: TODO, underline: true } : {}) });
     if (parent) links.push({ source: parent, target: id, value: group, visible: true, expand: true });
     return id;
   };

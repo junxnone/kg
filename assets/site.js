@@ -812,7 +812,9 @@ window.kgMarkmap = (root) => {
     const lines = src.split('\n');
     let indent = Infinity;
     lines.forEach((l) => { const sp = l.match(/^\s*/)[0].length; if (sp < l.length) indent = Math.min(indent, sp); });
-    return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0)).join('\n').replace(/<\\/script/gi, '</script').trim();
+    // 构建时为了不提前结束 <script>，把 "</script" 写成了 "<" + 反斜杠 + "/script"，这里还原（不写反斜杠字面量，避免转义出错）
+    const BS = String.fromCharCode(92);
+    return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0)).join('\n').split('<' + BS + '/script').join('</script').trim();
   };
   // 每个实例用各自的一份数据（Markmap 会在数据上记录折叠状态，不能共用）
   const build = (content) => {

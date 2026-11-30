@@ -31,7 +31,7 @@ ${head}
     <a href="${b}tags/">🏷️ 标签</a>
     <a href="${b}recent.html">🆕 最近</a>
     <a href="${b}roadmap/">🗺️ RoadMap</a>
-    <a href="${b}graph.html">🧊 3D</a>
+    <a href="${b}graph.html">🧊 3DKG</a>
     <a href="${b}notes.html">📝 笔记</a>
   </nav>
   <form class="q" action="${b}search.html"><input name="q" type="search" placeholder="搜索全部文章…" aria-label="搜索"></form>

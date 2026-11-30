@@ -958,10 +958,10 @@ window.kgMarkmapFull = (make) => {
     const y = scrollY, d = y - last;
     last = y;
     if (y < 60 || top.contains(document.activeElement)) { acc = 0; body.classList.remove('top-hidden'); return; }
-    // 累计同方向的滚动距离，超过 8px 才切换，避免来回抖动
+    // 累计同方向的滚动距离，超过 24px 才切换，避免来回抖动
     acc = (acc > 0) === (d > 0) ? acc + d : d;
-    if (acc > 8) body.classList.add('top-hidden');
-    else if (acc < -8) body.classList.remove('top-hidden');
+    if (acc > 24) body.classList.add('top-hidden');
+    else if (acc < -24) body.classList.remove('top-hidden');
   };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
   top.addEventListener('focusin', () => body.classList.remove('top-hidden'));

@@ -79,6 +79,11 @@
   const redraw = () => { board.style.paddingTop = ''; requestAnimationFrame(draw); };
   redraw();
   document.fonts?.ready.then(redraw); // 字体加载后行高可能变化
-  let t;
-  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(redraw, 120); });
+  let t, lastW = innerWidth;
+  // 手机上滑动时地址栏收起/展开会触发只改高度的 resize：宽度没变就不重画（重画会重建整张 SVG 并重置留白，长 RoadMap 上表现为卡滞）
+  addEventListener('resize', () => {
+    if (innerWidth === lastW) return;
+    lastW = innerWidth;
+    clearTimeout(t); t = setTimeout(redraw, 120);
+  });
 })();

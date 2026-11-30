@@ -263,7 +263,7 @@ aside.toc-nav{background:var(--bg);border-radius:6px;box-shadow:0 1px 6px rgba(0
 .fb-lg.todo{background:#ffe699;border-color:#bf9000;color:#222}
 [data-theme=dark] .fb-lg.done{background:#1d4a35;border-color:#40916c;color:#e6e9ee}
 [data-theme=dark] .fb-lg.todo{background:#4a3d0c;border-color:#bf9000;color:#e6e9ee}
-.fb-wrap{overflow-x:auto}
+.fb-wrap{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .fb-board{position:relative;padding:84px 0 44px 100px;max-width:1180px}
 .fb-slot{padding:0 0 30px 0}
 .fb-block{border-left:4px solid var(--fb-bone);padding:6px 0 6px 14px;position:relative;margin-left:6px}
@@ -293,6 +293,8 @@ svg.fb-lines{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
   .fb-grp::before{left:-10px;width:16px}
   .fb-gname{flex:none}
   .fb-head{font-size:13px;padding:8px 12px}
+  .fb-items{min-width:0}
+  .fb-chip{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding:1px 7px}
 }
 
 /* mermaid 图：点击放大 */
@@ -354,23 +356,25 @@ body.top-hidden #side{top:0}
 @media(prefers-reduced-motion:reduce){.top,#side{transition:none}}
 
 /* ---- 手机：顶栏改到屏幕最下面（底部栏）----
-   --bar-h 是底部栏当前占用的高度（收起时为 0）；右下角的悬浮按钮、笔记面板、TOC / KG 弹出面板都在它上面再抬高 */
+   右下角的悬浮按钮、笔记面板、TOC / KG 弹出面板在底部栏出现时整体上移 50px。
+   用 translate（只动合成层）而不是改 bottom / 改 body 上的自定义属性：
+   后者每次底部栏收起 / 出现都会触发整页样式重算 + 布局动画，长 RoadMap 页上滑动会卡 */
 @media(max-width:799px){
-  body{--bar-h:calc(50px + env(safe-area-inset-bottom,0px));padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}
-  body.top-hidden{--bar-h:0px}
-  header.top{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;gap:10px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:1px solid var(--bd)}
+  body{padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}
+  header.top{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;gap:10px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:1px solid var(--bd);will-change:transform}
   body.top-hidden header.top{transform:translateY(100%)}   /* 手机上往下收起（桌面是往上） */
   .top .q{flex:1;margin-left:0;min-width:0}
   .top input{width:100%}
-  #theme{bottom:calc(15px + var(--bar-h))}
-  #toc-toggle{bottom:calc(60px + var(--bar-h))}
-  #kg-toggle{bottom:calc(105px + var(--bar-h))}
-  #scroll-btn{bottom:calc(150px + var(--bar-h))}
-  #note-btn{bottom:calc(195px + var(--bar-h))}
-  #note-panel{bottom:calc(15px + var(--bar-h))}
-  aside.toc-nav{bottom:var(--bar-h);max-height:calc(100% - 110px - var(--bar-h))}
-  #side{bottom:var(--bar-h);max-height:calc(100% - 110px - var(--bar-h))}
-  #theme,#toc-toggle,#kg-toggle,#scroll-btn,#note-btn,#note-panel,aside.toc-nav,#side{transition:bottom .25s ease}
+  #theme{bottom:15px}
+  #toc-toggle{bottom:60px}
+  #kg-toggle{bottom:105px}
+  #scroll-btn{bottom:150px}
+  #note-btn{bottom:195px}
+  #note-panel{bottom:15px}
+  aside.toc-nav{bottom:0;max-height:calc(100% - 160px - env(safe-area-inset-bottom,0px))}
+  #side{bottom:0;max-height:calc(100% - 160px - env(safe-area-inset-bottom,0px))}
+  #theme,#toc-toggle,#kg-toggle,#scroll-btn,#note-btn,#note-panel,aside.toc-nav,#side{translate:0 calc(-50px - env(safe-area-inset-bottom,0px));transition:translate .25s ease;will-change:translate}
+  body.top-hidden :is(#theme,#toc-toggle,#kg-toggle,#scroll-btn,#note-btn,#note-panel,aside.toc-nav,#side){translate:0 0}
   .md :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:16px}   /* 顶部不再有顶栏，锚点跳转不用留 60px */
 }
 

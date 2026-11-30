@@ -168,7 +168,12 @@ export function notesPage(cfg) {
 // 3DKG 列表页：和 RoadMap 页一样是一个个小方块 —— All（整站图谱）+ 每张 RoadMap 一个；点开后再进入对应的 3D 图
 export function graphIndexPage(cfg, tabs) {
   const b = cfg.basePath;
-  const card = (t) => `<a class="card" href="${b}graph/${enc(t.id)}.html"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span><em>${t.nodes} 个节点</em></a>`;
+  const card = (t) => {
+    const roadmap = t.pct !== undefined;
+    const stat = !roadmap ? `${t.nodes} 个节点` : t.pct === null ? `${t.levels} 个层次 · ${t.nodes} 个节点` : `已创建 ${t.done} / 未创建 ${t.todo} · ${t.pct}%`;
+    const bar = roadmap && t.pct !== null ? `<i class="bar"><i style="width:${t.pct}%"></i></i>` : "";
+    return `<a class="card" href="${b}graph/${enc(t.id)}.html"><b>${esc(t.name)}</b><span>${esc(t.desc)}${roadmap ? ` · ${t.levels} 个层次` : ""}</span>${bar}<em>${esc(stat)}</em></a>`;
+  };
   const body = `<h1>🧊 3DKG</h1>
 <p class="sub">3D 知识图谱。All 是整站，其余每个方块对应 RoadMap 页面下的一张 RoadMap（节点 = 层次 / 主题 / 条目），点开查看对应的 3D 图。共 ${tabs.length} 个。</p>
 <div class="cards">${tabs.map(card).join('')}</div>`;

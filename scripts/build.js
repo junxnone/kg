@@ -133,6 +133,7 @@ for (const it of roadmaps) {
     desc: `${it.repo.title} · ${it.a.title}`,
     json: cfg.siteUrl + file.split('/').map(encodeURIComponent).join('/'),
     nodes: nodeCount(json),
+    levels: it.levels, done: it.done, todo: it.todo, pct: it.pct,
     roadmap: `${cfg.basePath}${it.path}.html`,
   });
 }

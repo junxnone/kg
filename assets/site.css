@@ -337,5 +337,10 @@ pre.mermaid.zoomable:hover::after{opacity:.9}
 
 /* 文章头部右侧：MarkMap 按钮 + Edit 按钮 */
 .head-actions{display:flex;gap:8px;align-items:center;flex:none}
-button.edit-btn{background:transparent;color:var(--fg);font:inherit;cursor:pointer}
+button.edit-btn{background:transparent;color:var(--fg);font-family:inherit;cursor:pointer}
 button.edit-btn:disabled{opacity:.5;cursor:default}
+
+/* MarkMap 按钮和 Edit 链接：字号、行高、高度、对齐完全一致；窄屏下整行可换行，按钮不会被挤窄 */
+.head{flex-wrap:wrap}
+.head-actions{margin-left:auto}
+.edit-btn{display:inline-flex;align-items:center;box-sizing:border-box;min-width:max-content;font-size:.85em;line-height:1.5;font-weight:400;text-decoration:none}

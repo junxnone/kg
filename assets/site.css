@@ -398,3 +398,7 @@ body.top-hidden #side{top:0}
 .graphhelp{flex:none;margin:6px 0 0;color:var(--sub);font-size:.85em;line-height:1.6}
 .graphhelp[hidden]{display:none}
 .graphpage .crumbs{flex:none;margin:0 0 6px}
+
+/* 3DKG 全屏：iframe 铺满整个屏幕（页面里给它设了 height / flex / border，会让全屏后下方和右方出现黑边） */
+iframe.graph:fullscreen,.graphpage iframe.graph:fullscreen{position:fixed;inset:0;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;max-height:none;margin:0;border:0;border-radius:0;flex:none}
+iframe.graph:-webkit-full-screen{width:100vw!important;height:100vh!important;border:0;border-radius:0}

@@ -751,3 +751,48 @@ window.kgZoom = (root) => {
     stage.addEventListener('pointercancel', up);
   }
 };
+
+// ---- 表格放大：手机上列被挤得很窄时，点"⤢ 放大"全屏查看接近网页宽度的表格（可滚动，＋/－ 缩放）----
+(() => {
+  const tables = [...document.querySelectorAll('.md table')];
+  if (!tables.length) return;
+  const wraps = tables.map((t) => {
+    const w = document.createElement('div');
+    w.className = 'tbl';
+    t.parentNode.insertBefore(w, t);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tbl-zoom';
+    b.title = '放大查看表格';
+    b.textContent = '⤢ 放大';
+    b.addEventListener('click', () => open(t));
+    w.append(b, t);
+    return { w, t };
+  });
+  // 手机上始终显示；电脑上只在表格横向溢出时显示
+  const mark = () => wraps.forEach(({ w, t }) => w.classList.toggle('can-zoom', innerWidth <= 800 || t.scrollWidth > t.clientWidth + 1));
+  mark();
+  addEventListener('resize', mark);
+
+  function open(t) {
+    const ov = document.createElement('div');
+    ov.className = 'kg-tblzoom';
+    ov.innerHTML = '<div class="kg-tblzoom-body"><div class="md"></div></div><div class="kg-tblzoom-bar"><button type="button" data-a="in" title="放大">＋</button><button type="button" data-a="out" title="缩小">－</button><button type="button" data-a="x" title="关闭 (Esc)">✕</button></div>';
+    const md = ov.querySelector('.md');
+    md.append(t.cloneNode(true));
+    document.body.append(ov);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    let z = 1;
+    const set = (v) => { z = Math.max(0.5, Math.min(3, v)); md.style.zoom = z; };
+    const close = () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; ov.remove(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    ov.querySelector('.kg-tblzoom-bar').addEventListener('click', (e) => {
+      const a = e.target.dataset.a;
+      if (a === 'x') close();
+      else if (a === 'in') set(z * 1.2);
+      else if (a === 'out') set(z / 1.2);
+    });
+  }
+})();

@@ -329,7 +329,7 @@ pre.mermaid.zoomable:hover::after{opacity:.9}
 .markmap:not(.kg-mm){min-height:140px}
 .kg-mm{border:1px solid var(--bd);border-radius:6px;overflow:hidden}
 .kg-mm svg{display:block;width:100%;height:100%}
-.kg-mm-full{position:absolute;left:0;top:0;width:100%;height:100%}
+.kg-mm-full{position:absolute;left:0;top:0;width:100%;height:calc(100% - 56px)} /* 底部留出按钮条的高度，“适应”后图不会被挡住 */
 .mm-zoom{position:absolute;top:6px;right:8px;z-index:2;padding:0 8px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);color:var(--sub);font:inherit;font-size:12px;cursor:pointer;opacity:0;transition:opacity .2s}
 .kg-mm:hover .mm-zoom,.mm-zoom:focus-visible{opacity:.9}
 @media(hover:none){.mm-zoom{opacity:.8}}

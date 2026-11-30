@@ -837,18 +837,20 @@ window.kgMarkmap = (root) => {
     el.innerHTML = '<svg></svg><button type="button" class="mm-zoom" title="放大查看">⤢ 放大</button>';
     el.classList.add('kg-mm');
     const svg = el.querySelector('svg');
-    const mm = new Markmap(svg, { ...opts, embedGlobalCSS: false, zoom: false, pan: false, maxInitialScale: 1.2 });
+    // duration: 0 关掉过渡动画（节点直接到位，折叠展开也更干脆）
+    const mm = new Markmap(svg, { ...opts, embedGlobalCSS: false, zoom: false, pan: false, maxInitialScale: 1.2, duration: 0 });
     el.querySelector('.mm-zoom').addEventListener('click', () => openFull(content));
 
     // 高度按内容：内容自然高度 × 为适应栏宽所需的缩放，限制在 [180px, 屏幕高度的 75%]
     const size = () => {
-      const g = svg.querySelector('g');
-      if (!g) return;
-      const bb = g.getBBox();
+      // 用 markmap 算好的布局范围（不读 DOM 位置，节点是否已就位无关）
+      const r = mm.state && mm.state.rect;
+      if (!r) return;
+      const cw = Math.max(r.x2 - r.x1, 1), ch = Math.max(r.y2 - r.y1, 1);
       const W = el.clientWidth || 600;
-      const k = Math.min(1.2, (W - 24) / Math.max(bb.width, 1));
+      const k = Math.min(1.2, (W - 24) / cw);
       const maxH = Math.max(320, innerHeight * 0.75);
-      el.style.height = Math.round(Math.max(180, Math.min(maxH, bb.height * k + 48))) + 'px';
+      el.style.height = Math.round(Math.max(180, Math.min(maxH, ch * k + 48))) + 'px';
       mm.fit();
     };
     await mm.setData(data);
@@ -865,7 +867,7 @@ window.kgMarkmap = (root) => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const { data, opts } = build(content);
-    const mm = new Markmap(ov.querySelector('svg'), { ...opts, embedGlobalCSS: false, maxInitialScale: 2 });
+    const mm = new Markmap(ov.querySelector('svg'), { ...opts, embedGlobalCSS: false, maxInitialScale: 2, duration: 0 });
     mm.setData(data).then(() => mm.fit());
     const fit = () => mm.fit();
     const close = () => { document.removeEventListener('keydown', onKey); removeEventListener('resize', fit); document.body.style.overflow = prev; ov.remove(); };

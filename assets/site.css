@@ -392,3 +392,9 @@ body.top-hidden #side{top:0}
 #note-panel *{color:inherit}   /* 标题、提示、按钮、已有笔记、引用……全部跟随面板的蓝色 */
 #note-panel textarea::placeholder{color:var(--sub)}
 #note-panel .note-bar button:hover,#note-panel .note-foot a:hover,#note-panel .note-foot button:hover{border-color:var(--note-blue);background:color-mix(in srgb,var(--note-blue) 12%,transparent)}
+
+/* 3DKG 页的标签：All + 每个 RoadMap 一个；窄屏横向滑动，不显示滚动条 */
+.kgtabs{flex:none;display:flex;gap:6px;margin:0 0 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.kgtabs::-webkit-scrollbar{display:none}
+.kgtab{flex:none;padding:3px 12px;border:1px solid var(--bd);border-radius:14px;background:transparent;color:var(--fg);font:inherit;font-size:.88em;line-height:1.5;cursor:pointer;white-space:nowrap}
+.kgtab.on{background:var(--accent);border-color:var(--accent);color:#fff}

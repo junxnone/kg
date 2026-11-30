@@ -165,10 +165,32 @@ export function notesPage(cfg) {
   return layout(cfg, { title: '笔记', body });
 }
 
-export function graphPage(cfg) {
-  const src = `${cfg.viewer3d}?json=${enc(cfg.siteUrl + 'kg.json')}`;
-  const body = `<iframe class="graph" src="${esc(src)}" title="3D knowledge graph" scrolling="no" allowfullscreen></iframe>
-<p class="sub">单击节点打开文章，双击展开/折叠，右键聚焦。<a href="${esc(src)}" target="_blank" rel="noopener">全屏打开 ↗</a></p>`;
+// 3DKG 页：第一个标签 All = 整站图谱；其余标签一一对应 RoadMap 页面下的每张 RoadMap（节点 = 该 RoadMap 的层次 / 主题 / 条目）
+export function graphPage(cfg, tabs = []) {
+  const all = { id: 'all', label: 'All', json: cfg.siteUrl + 'kg.json', title: '整站知识图谱' };
+  const list = [all, ...tabs];
+  const url = (t) => `${cfg.viewer3d}?json=${enc(t.json)}`;
+  const src = url(all);
+  const bar = list.map((t, i) => `<button type="button" class="kgtab${i ? '' : ' on'}" data-id="${esc(t.id)}" data-src="${esc(url(t))}" title="${esc(t.title)}">${esc(t.label)}</button>`).join('');
+  const body = `<div class="kgtabs" role="tablist">${bar}</div>
+<iframe class="graph" src="${esc(src)}" title="3D knowledge graph" scrolling="no" allowfullscreen></iframe>
+<p class="sub">单击节点打开文章，双击展开/折叠，右键聚焦；黄色节点是 RoadMap 里还没写的条目。<a id="graph-full" href="${esc(src)}" target="_blank" rel="noopener">全屏打开 ↗</a></p>
+<script>
+(() => {
+  const f = document.querySelector('iframe.graph'), full = document.getElementById('graph-full');
+  const tabs = [...document.querySelectorAll('.kgtab')];
+  const pick = (t, keep) => {
+    tabs.forEach((x) => x.classList.toggle('on', x === t));
+    if (f.getAttribute('src') !== t.dataset.src) f.src = t.dataset.src;
+    full.href = t.dataset.src;
+    if (!keep) history.replaceState(null, '', '#' + t.dataset.id);
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => pick(t)));
+  const h = decodeURIComponent(location.hash.slice(1));
+  const t = tabs.find((x) => x.dataset.id === h);
+  if (t) pick(t, true);
+})();
+</script>`;
   return layout(cfg, { title: '3D 知识图谱', body, cls: 'graphpage' });
 }
 

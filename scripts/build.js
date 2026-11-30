@@ -6,7 +6,7 @@ import cfg from '../site.config.js';
 import { readRepo, readSidebar } from './lib/parse.js';
 import { createMarkdown, render, makeResolver } from './lib/markdown.js';
 import { buildTree, treeJson, treeHtml } from './lib/tree.js';
-import { genKgJson } from './lib/kg.js';
+import { genKgJson, genRoadmapKg } from './lib/kg.js';
 import { safeName } from './lib/util.js';
 import * as T from './lib/templates.js';
 import { writePwa } from './lib/pwa.js';
@@ -113,7 +113,17 @@ for (const it of roadmaps) {
 write('roadmap/index.html', T.roadmapIndexPage(cfg, roadmaps));
 write('search.html', T.searchPage(cfg));
 write('notes.html', T.notesPage(cfg));
-write('graph.html', T.graphPage(cfg));
+// 3DKG：第一个标签 All = 整站图谱；其余每个 RoadMap 一个标签，节点和该 RoadMap 的鱼骨图一一对应
+const tabLabel = (it) => {
+  const w = it.a.title.replace(/roadmap/gi, '').trim().split(/\s+/).filter(Boolean);
+  return w.length ? w[w.length - 1] : it.repo.title.replace(/ Wiki$/, '');
+};
+const kgTabs = roadmaps.map((it) => {
+  const file = `kgmap/${it.a.repo}_${it.a.file}.json`;
+  write(file, genRoadmapKg(cfg, it));
+  return { id: `${it.a.repo}-${it.a.num}`, label: tabLabel(it), json: cfg.siteUrl + file.split('/').map(encodeURIComponent).join('/'), title: it.a.title };
+});
+write('graph.html', T.graphPage(cfg, kgTabs));
 write('404.html', T.notFoundPage(cfg));
 write('.nojekyll', '');
 

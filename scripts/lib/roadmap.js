@@ -16,12 +16,14 @@ export function buildRoadmaps(cfg, articles, resolve) {
       if (LOOKS_INTERNAL.test(u)) { unresolved++; return null; }
       return u;
     };
-    const fb = fishboneHtml(parseFishbone(a.body, fixHref), a.title);
+    const parsed = parseFishbone(a.body, fixHref);
+    const fb = fishboneHtml(parsed, a.title);
     const total = fb.done + fb.todo;
     return {
       a,
       repo: cfg.repos.find((r) => r.name === a.repo),
       html: fb.html,
+      parsed,
       tree: fb.tree,
       done: fb.done,
       todo: fb.todo,

@@ -344,11 +344,11 @@
     const panel = document.createElement('div');
     panel.id = 'note-panel';
     panel.hidden = true;
-    panel.innerHTML = `<div class="note-bar"><b>记笔记</b><span class="note-tip"></span><a href="${base}notes.html">全部笔记 →</a><button type="button" data-a="x" title="关闭">×</button></div>
+    panel.innerHTML = `<div class="note-bar"><b>记笔记</b><span class="note-tip"></span></div>
 <div class="note-mine"></div>
 <blockquote class="note-q note-quote" hidden><button type="button" data-a="noquote" title="移除引用">×</button><span></span></blockquote>
 <textarea placeholder="记一条待办…（Ctrl+Enter 保存）" spellcheck="false"></textarea>
-<div class="note-foot"><button type="button" data-a="save">保存</button></div>`;
+<div class="note-foot"><a href="${base}notes.html">全部笔记 →</a><button type="button" data-a="x" title="关闭 (Esc)">关闭</button><button type="button" data-a="save">保存</button></div>`;
     document.body.append(btn, panel);
     const ta = panel.querySelector('textarea'), tip = panel.querySelector('.note-tip');
     const mine = panel.querySelector('.note-mine');

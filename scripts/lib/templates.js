@@ -191,7 +191,7 @@ export function graphViewPage(cfg, t) {
   ${t.roadmap ? `<a class="edit-btn" href="${esc(t.roadmap)}">查看 RoadMap</a>` : ''}
   <button type="button" class="edit-btn" id="graph-full-btn" data-src="${esc(src)}">全屏</button>
 </div>
-<p class="graphhelp" id="graph-help" hidden>单击节点打开文章，双击节点展开/折叠，双击空白处复位，右键点击节点聚焦${t.roadmap ? '；黄色节点是 RoadMap 里还没写的条目' : ''}。</p>
+<p class="graphhelp" id="graph-help" hidden>单击节点打开文章，双击节点展开/折叠，双击空白处复位，右键点击节点聚焦${t.roadmap ? '；白色节点是 RoadMap 里还没写的条目' : ''}。</p>
 <script>
 (() => {
   const f = document.querySelector('iframe.graph');

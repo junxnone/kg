@@ -110,5 +110,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Pages 用 pages_build_version 识别一次部署，deploy-pages 把它取成 GITHUB_SHA（kg 仓库最新提交）。
+      # 内容变化来自源 wiki，而不是 kg 的提交，所以 dispatch / schedule / repository_dispatch 触发的每次运行
+      # 都在同一个提交上、版本号相同：Pages 认为这个版本已经部署过，几秒内直接报告 success，却不发布新内容，
+      # 线上就一直停在旧版本。这里给每次运行一个唯一的版本号（形式仍是 40 位十六进制）。
+      - id: ver
+        run: echo "v=$(printf '%s' "$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - id: deployment
         uses: actions/deploy-pages@v4
+        env:
+          GITHUB_SHA: ${{ steps.ver.outputs.v }}

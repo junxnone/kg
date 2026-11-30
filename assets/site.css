@@ -377,3 +377,10 @@ body.top-hidden #side{top:0}
 /* 笔记面板：全部笔记 / 关闭 / 保存 都在底部，按钮大小一致，保存在最右 */
 .note-foot a,.note-foot button{display:inline-flex;align-items:center;box-sizing:border-box;padding:2px 10px;border:1px solid var(--bd);border-radius:4px;background:transparent;color:var(--fg);font-size:.85em;line-height:1.5;text-decoration:none;cursor:pointer;white-space:nowrap}
 .note-foot a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* 笔记：面板打开时 ✎ 按钮变绿，输入框里的字也是绿色（占位提示仍是灰色） */
+:root{--note-green:#2f9e44}
+[data-theme=dark]{--note-green:#69db7c}
+#note-btn.open{color:var(--note-green);border-color:var(--note-green)}
+#note-panel textarea{color:var(--note-green);caret-color:var(--note-green)}
+#note-panel textarea::placeholder{color:var(--sub)}

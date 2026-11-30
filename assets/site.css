@@ -352,3 +352,24 @@ body.top-hidden .top{transform:translateY(-100%)}
 body.top-hidden #side{top:0}
 @media(max-width:799px){body.top-hidden #side{top:auto}}
 @media(prefers-reduced-motion:reduce){.top,#side{transition:none}}
+
+/* ---- 手机：顶栏改到屏幕最下面（底部栏）----
+   --bar-h 是底部栏当前占用的高度（收起时为 0）；右下角的悬浮按钮、笔记面板、TOC / KG 弹出面板都在它上面再抬高 */
+@media(max-width:799px){
+  body{--bar-h:calc(50px + env(safe-area-inset-bottom,0px));padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}
+  body.top-hidden{--bar-h:0px}
+  header.top{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;gap:10px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:1px solid var(--bd)}
+  body.top-hidden header.top{transform:translateY(100%)}   /* 手机上往下收起（桌面是往上） */
+  .top .q{flex:1;margin-left:0;min-width:0}
+  .top input{width:100%}
+  #theme{bottom:calc(15px + var(--bar-h))}
+  #toc-toggle{bottom:calc(60px + var(--bar-h))}
+  #kg-toggle{bottom:calc(105px + var(--bar-h))}
+  #scroll-btn{bottom:calc(150px + var(--bar-h))}
+  #note-btn{bottom:calc(195px + var(--bar-h))}
+  #note-panel{bottom:calc(15px + var(--bar-h))}
+  aside.toc-nav{bottom:var(--bar-h);max-height:calc(100% - 110px - var(--bar-h))}
+  #side{bottom:var(--bar-h);max-height:calc(100% - 110px - var(--bar-h))}
+  #theme,#toc-toggle,#kg-toggle,#scroll-btn,#note-btn,#note-panel,aside.toc-nav,#side{transition:bottom .25s ease}
+  .md :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:16px}   /* 顶部不再有顶栏，锚点跳转不用留 60px */
+}

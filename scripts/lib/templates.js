@@ -165,33 +165,24 @@ export function notesPage(cfg) {
   return layout(cfg, { title: '笔记', body });
 }
 
-// 3DKG 页：第一个标签 All = 整站图谱；其余标签一一对应 RoadMap 页面下的每张 RoadMap（节点 = 该 RoadMap 的层次 / 主题 / 条目）
-export function graphPage(cfg, tabs = []) {
-  const all = { id: 'all', label: 'All', json: cfg.siteUrl + 'kg.json', title: '整站知识图谱' };
-  const list = [all, ...tabs];
-  const url = (t) => `${cfg.viewer3d}?json=${enc(t.json)}`;
-  const src = url(all);
-  const bar = list.map((t, i) => `<button type="button" class="kgtab${i ? '' : ' on'}" data-id="${esc(t.id)}" data-src="${esc(url(t))}" title="${esc(t.title)}">${esc(t.label)}</button>`).join('');
-  const body = `<div class="kgtabs" role="tablist">${bar}</div>
-<iframe class="graph" src="${esc(src)}" title="3D knowledge graph" scrolling="no" allowfullscreen></iframe>
-<p class="sub">单击节点打开文章，双击展开/折叠，右键聚焦；黄色节点是 RoadMap 里还没写的条目。<a id="graph-full" href="${esc(src)}" target="_blank" rel="noopener">全屏打开 ↗</a></p>
-<script>
-(() => {
-  const f = document.querySelector('iframe.graph'), full = document.getElementById('graph-full');
-  const tabs = [...document.querySelectorAll('.kgtab')];
-  const pick = (t, keep) => {
-    tabs.forEach((x) => x.classList.toggle('on', x === t));
-    if (f.getAttribute('src') !== t.dataset.src) f.src = t.dataset.src;
-    full.href = t.dataset.src;
-    if (!keep) history.replaceState(null, '', '#' + t.dataset.id);
-  };
-  tabs.forEach((t) => t.addEventListener('click', () => pick(t)));
-  const h = decodeURIComponent(location.hash.slice(1));
-  const t = tabs.find((x) => x.dataset.id === h);
-  if (t) pick(t, true);
-})();
-</script>`;
-  return layout(cfg, { title: '3D 知识图谱', body, cls: 'graphpage' });
+// 3DKG 列表页：和 RoadMap 页一样是一个个小方块 —— All（整站图谱）+ 每张 RoadMap 一个；点开后再进入对应的 3D 图
+export function graphIndexPage(cfg, tabs) {
+  const b = cfg.basePath;
+  const card = (t) => `<a class="card" href="${b}graph/${enc(t.id)}.html"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span><em>${t.nodes} 个节点</em></a>`;
+  const body = `<h1>🧊 3DKG</h1>
+<p class="sub">3D 知识图谱。All 是整站，其余每个方块对应 RoadMap 页面下的一张 RoadMap（节点 = 层次 / 主题 / 条目），点开查看对应的 3D 图。共 ${tabs.length} 个。</p>
+<div class="cards">${tabs.map(card).join('')}</div>`;
+  return layout(cfg, { title: '3DKG', body });
+}
+
+// 单个 3D 图：嵌入 jstools/3dkg，数据是 kg.json（All）或 kgmap/*.json（某张 RoadMap）
+export function graphViewPage(cfg, t) {
+  const b = cfg.basePath;
+  const src = `${cfg.viewer3d}?json=${enc(t.json)}`;
+  const body = `<div class="crumbs"><a href="${b}graph.html">3DKG</a> › ${esc(t.name)}</div>
+<iframe class="graph" src="${esc(src)}" title="${esc(t.name)}" scrolling="no" allowfullscreen></iframe>
+<p class="sub">单击节点打开文章，双击展开/折叠，右键聚焦${t.roadmap ? '；黄色节点是 RoadMap 里还没写的条目' : ''}。<a href="${esc(src)}" target="_blank" rel="noopener">全屏打开 ↗</a>${t.roadmap ? ` · <a href="${esc(t.roadmap)}">查看 RoadMap</a>` : ''}</p>`;
+  return layout(cfg, { title: t.name, body, cls: 'graphpage' });
 }
 
 export function notFoundPage(cfg) {

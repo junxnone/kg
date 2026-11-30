@@ -97,7 +97,8 @@ for (const a of articles) {
 write('tree.json', JSON.stringify(treeJson(cfg, roots)));
 write('random.json', JSON.stringify(articles.map((a) => `${a.repo}/${encodeURIComponent(a.file)}.html`)));
 write('tree.html', T.treePage(cfg, treeHtml(cfg, roots)));
-write('kg.json', genKgJson(cfg, roots));
+const kgAllJson = genKgJson(cfg, roots);
+write('kg.json', kgAllJson);
 
 write('tags/index.html', T.tagsIndexPage(cfg, tags, tagFile));
 for (const [t, arts] of tags) write(`tags/${tagFiles.get(t)}.html`, T.tagPage(cfg, t, arts));
@@ -113,17 +114,30 @@ for (const it of roadmaps) {
 write('roadmap/index.html', T.roadmapIndexPage(cfg, roadmaps));
 write('search.html', T.searchPage(cfg));
 write('notes.html', T.notesPage(cfg));
-// 3DKG：第一个标签 All = 整站图谱；其余每个 RoadMap 一个标签，节点和该 RoadMap 的鱼骨图一一对应
+// 3DKG：graph.html 是一个个小方块（All + 每个 RoadMap 一个），点开进入 graph/<id>.html 查看对应的 3D 图；
+// RoadMap 的图节点和该 RoadMap 的鱼骨图一一对应（kgmap/*.json）
 const tabLabel = (it) => {
   const w = it.a.title.replace(/roadmap/gi, '').trim().split(/\s+/).filter(Boolean);
   return w.length ? w[w.length - 1] : it.repo.title.replace(/ Wiki$/, '');
 };
-const kgTabs = roadmaps.map((it) => {
+const nodeCount = (s) => JSON.parse(s).nodes.length;
+const graphs = [{ id: 'all', name: 'All', desc: '整站知识图谱', json: cfg.siteUrl + 'kg.json', nodes: nodeCount(kgAllJson) }];
+for (const it of roadmaps) {
+  const label = tabLabel(it);
   const file = `kgmap/${it.a.repo}_${it.a.file}.json`;
-  write(file, genRoadmapKg(cfg, it, tabLabel(it)));
-  return { id: `${it.a.repo}-${it.a.num}`, label: tabLabel(it), json: cfg.siteUrl + file.split('/').map(encodeURIComponent).join('/'), title: it.a.title };
-});
-write('graph.html', T.graphPage(cfg, kgTabs));
+  const json = genRoadmapKg(cfg, it, label);
+  write(file, json);
+  graphs.push({
+    id: `${it.a.repo}-${it.a.num}`,
+    name: `${label} KG`,
+    desc: `${it.repo.title} · ${it.a.title}`,
+    json: cfg.siteUrl + file.split('/').map(encodeURIComponent).join('/'),
+    nodes: nodeCount(json),
+    roadmap: `${cfg.basePath}${it.path}.html`,
+  });
+}
+write('graph.html', T.graphIndexPage(cfg, graphs));
+for (const g of graphs) write(`graph/${g.id}.html`, T.graphViewPage(cfg, g));
 write('404.html', T.notFoundPage(cfg));
 write('.nojekyll', '');
 

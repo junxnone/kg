@@ -120,7 +120,7 @@ const tabLabel = (it) => {
 };
 const kgTabs = roadmaps.map((it) => {
   const file = `kgmap/${it.a.repo}_${it.a.file}.json`;
-  write(file, genRoadmapKg(cfg, it));
+  write(file, genRoadmapKg(cfg, it, tabLabel(it)));
   return { id: `${it.a.repo}-${it.a.num}`, label: tabLabel(it), json: cfg.siteUrl + file.split('/').map(encodeURIComponent).join('/'), title: it.a.title };
 });
 write('graph.html', T.graphPage(cfg, kgTabs));

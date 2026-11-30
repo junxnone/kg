@@ -42,6 +42,7 @@ export function genRoadmapKg(cfg, it, label) {
     return id;
   };
   const root = add(null, 0, `${label} KG`, `${site}${it.a.repo}/${encodeURIComponent(it.a.file)}.html`, false);
+  nodes[0].roadmap = true; // 3D 查看器据此显示「3D RoadMap」切换按钮
   for (const lv of it.parsed.levels) {
     const lvId = add(root, 1, `> ${lv.title}`, lv.href, false);
     for (const g of lv.groups) {

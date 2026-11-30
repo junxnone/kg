@@ -323,3 +323,14 @@ pre.mermaid.zoomable:hover::after{opacity:.9}
 .kg-tblzoom-bar{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;z-index:2;display:flex;gap:6px;padding:4px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .kg-tblzoom-bar button{min-width:34px;height:32px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
 .kg-tblzoom-bar button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* markmap：内联图（按内容自适应高度，只读）+ 放大按钮；全屏沿用 .kg-zoom */
+.markmap{position:relative}
+.markmap:not(.kg-mm){min-height:140px}
+.kg-mm{border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.kg-mm svg{display:block;width:100%;height:100%}
+.kg-mm-full{position:absolute;left:0;top:0;width:100%;height:100%}
+.mm-zoom{position:absolute;top:6px;right:8px;z-index:2;padding:0 8px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);color:var(--sub);font:inherit;font-size:12px;cursor:pointer;opacity:0;transition:opacity .2s}
+.kg-mm:hover .mm-zoom,.mm-zoom:focus-visible{opacity:.9}
+@media(hover:none){.mm-zoom{opacity:.8}}
+[data-theme=dark] .markmap,[data-theme=dark] .kg-zoom{--markmap-text-color:#d7dae0;--markmap-code-bg:#222831;--markmap-code-color:#d7dae0;--markmap-a-color:#6ea8ff;--markmap-a-hover-color:#9bc2ff;--markmap-circle-open-bg:#1b1e22}

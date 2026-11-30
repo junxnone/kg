@@ -196,8 +196,12 @@
     });
   }
   if ($('.markmap')) {
+    // manual: autoloader 只负责加载 d3 / markmap 的库并暴露 ready，渲染由 window.kgMarkmap 自己做（自适应高度、点击放大）
+    window.markmap = window.markmap || {};
+    window.markmap.autoLoader = Object.assign(window.markmap.autoLoader || {}, { manual: true });
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/markmap-autoloader@0.18';
+    s.onload = () => window.markmap.autoLoader.ready.then(() => window.kgMarkmap && window.kgMarkmap(document));
     document.head.append(s);
   }
 })();
@@ -796,3 +800,82 @@ window.kgZoom = (root) => {
     });
   }
 })();
+
+// ---- markmap：内联图按内容自适应宽高（只读，可点节点折叠，不抢页面滚动）；点"⤢ 放大"全屏后才开放缩放 / 平移 ----
+window.kgMarkmap = (root) => {
+  const { Transformer, Markmap, deriveOptions } = window.markmap;
+  const seen = new Set(); // 已加载过资源的特性（katex 等），避免重复加载
+
+  // 取出 <script type="text/template"> 里的 markdown 并去掉公共缩进
+  const parse = (el) => {
+    const src = (el.querySelector('script[type="text/template"]') || el).textContent || '';
+    const lines = src.split('\n');
+    let indent = Infinity;
+    lines.forEach((l) => { const sp = l.match(/^\s*/)[0].length; if (sp < l.length) indent = Math.min(indent, sp); });
+    return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0)).join('\n').replace(/<\\/script/gi, '</script').trim();
+  };
+  // 每个实例用各自的一份数据（Markmap 会在数据上记录折叠状态，不能共用）
+  const build = (content) => {
+    const tr = new Transformer();
+    const { root: data, features, frontmatter } = tr.transform(content);
+    const keys = Object.keys(features).filter((k) => !seen.has(k));
+    keys.forEach((k) => seen.add(k));
+    const { styles, scripts } = tr.getAssets(keys);
+    if (styles) window.markmap.loadCSS(styles);
+    if (scripts) window.markmap.loadJS(scripts);
+    return { data, opts: deriveOptions(frontmatter && frontmatter.markmap) };
+  };
+
+  root.querySelectorAll('.markmap').forEach(async (el) => {
+    if (el.dataset.mm) return;
+    el.dataset.mm = '1';
+    const content = parse(el);
+    if (!content) return;
+    const { data, opts } = build(content);
+    el.innerHTML = '<svg></svg><button type="button" class="mm-zoom" title="放大查看">⤢ 放大</button>';
+    el.classList.add('kg-mm');
+    const svg = el.querySelector('svg');
+    const mm = new Markmap(svg, { ...opts, embedGlobalCSS: false, zoom: false, pan: false, maxInitialScale: 1.2 });
+    el.querySelector('.mm-zoom').addEventListener('click', () => openFull(content));
+
+    // 高度按内容：内容自然高度 × 为适应栏宽所需的缩放，限制在 [180px, 屏幕高度的 75%]
+    const size = () => {
+      const g = svg.querySelector('g');
+      if (!g) return;
+      const bb = g.getBBox();
+      const W = el.clientWidth || 600;
+      const k = Math.min(1.2, (W - 24) / Math.max(bb.width, 1));
+      const maxH = Math.max(320, innerHeight * 0.75);
+      el.style.height = Math.round(Math.max(180, Math.min(maxH, bb.height * k + 48))) + 'px';
+      mm.fit();
+    };
+    await mm.setData(data);
+    size();
+    let t;
+    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(size, 150); });
+  });
+
+  function openFull(content) {
+    const ov = document.createElement('div');
+    ov.className = 'kg-zoom';
+    ov.innerHTML = '<svg class="kg-mm-full"></svg><div class="kg-zoom-bar"><button type="button" data-a="in" title="放大">＋</button><button type="button" data-a="out" title="缩小">－</button><button type="button" data-a="fit" title="适应屏幕">适应</button><button type="button" data-a="x" title="关闭 (Esc)">✕</button></div>';
+    document.body.append(ov);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const { data, opts } = build(content);
+    const mm = new Markmap(ov.querySelector('svg'), { ...opts, embedGlobalCSS: false, maxInitialScale: 2 });
+    mm.setData(data).then(() => mm.fit());
+    const fit = () => mm.fit();
+    const close = () => { document.removeEventListener('keydown', onKey); removeEventListener('resize', fit); document.body.style.overflow = prev; ov.remove(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    addEventListener('resize', fit);
+    ov.querySelector('.kg-zoom-bar').addEventListener('click', (e) => {
+      const a = e.target.dataset.a;
+      if (a === 'x') close();
+      else if (a === 'fit') mm.fit();
+      else if (a === 'in') mm.rescale(1.25);
+      else if (a === 'out') mm.rescale(0.8);
+    });
+  }
+};

@@ -280,20 +280,29 @@
       if (e.target.closest('a') && innerWidth < 1300) body.classList.add('toc-collapsed');
     });
 
-    // 滚动高亮当前标题
+    // 滚动高亮当前标题，并让高亮项保持在 TOC 框的可视范围内（TOC 很长时）
     const links = [...toc.querySelectorAll('a')];
-    const heads = links.map((a) => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+    // 标题的 id 属性就是 href 里那串百分号编码（markdown-it-anchor 用 encodeURIComponent 生成），
+    // 所以先按原样找；找不到再按解码后的找。以前先解码，中文标题全部找不到，也就不会高亮
+    const idOf = (a) => { const raw = a.getAttribute('href').slice(1); return document.getElementById(raw) || document.getElementById(decodeURIComponent(raw)); };
+    const heads = links.map(idOf);
     let tick = false;
-    addEventListener('scroll', () => {
-      if (tick) return;
-      tick = true;
-      requestAnimationFrame(() => {
-        tick = false;
-        let cur = -1;
-        heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top < 90) cur = i; });
-        links.forEach((a, i) => a.classList.toggle('active', i === cur));
-      });
-    }, { passive: true });
+    const update = () => {
+      tick = false;
+      let cur = -1;
+      heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top < 90) cur = i; });
+      links.forEach((a, i) => a.classList.toggle('active', i === cur));
+      const act = links[cur];
+      if (act) {
+        const top = act.offsetTop, bottom = top + act.offsetHeight; // aside 是 fixed 定位，offsetTop 相对 TOC 框
+        if (top < toc.scrollTop + 8) toc.scrollTop = Math.max(0, top - 8);
+        else if (bottom > toc.scrollTop + toc.clientHeight - 8) toc.scrollTop = bottom - toc.clientHeight + 8;
+      }
+    };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('hashchange', () => setTimeout(update, 50));
+    addEventListener('load', update);
+    update(); // 刚打开页面（或刷新后停在中间）也按当前位置高亮一次
   }
 
   // 回到顶部：滚动超过 500px 出现

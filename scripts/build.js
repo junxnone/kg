@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import cfg from '../site.config.js';
 import { readRepo, readSidebar } from './lib/parse.js';
 import { createMarkdown, render, makeResolver } from './lib/markdown.js';
-import { buildTree, treeJson, treeHtml, regroupByRoadmaps } from './lib/tree.js';
+import { buildTree, treeJson, treeHtml } from './lib/tree.js';
 import { genKgJson, genRoadmapKg } from './lib/kg.js';
 import { safeName } from './lib/util.js';
 import * as T from './lib/templates.js';
@@ -84,13 +84,10 @@ const tagFile = (t) => encodeURIComponent(tagFiles.get(t));
 // 3. 目录树：有 _sidebar.md 就按它建（层级和顺序都以 sidebar 为准）；同时给每篇文章记 a.trail（面包屑用），所以要先于文章页
 const sidebars = Object.fromEntries(cfg.repos.map((r) => [r.name, readSidebar(SRC, r)]));
 const roots = buildTree(cfg, articles, sidebars);
-// RoadMap 下平铺的子文章，按 RoadMap 自己的结构（层次 → 主题）重新分组；要在文章页之前做（面包屑用 a.trail）
-const resolve = makeResolver(articles, cfg.basePath);
-const roadmaps = buildRoadmaps(cfg, articles, resolve);
-regroupByRoadmaps(roots, roadmaps);
 
 // 文章页
 const md = createMarkdown();
+const resolve = makeResolver(articles, cfg.basePath);
 const stats = { math: 0, mathFail: 0 };
 for (const a of articles) {
   const r = render(md, a, resolve, stats);
@@ -111,6 +108,7 @@ write('index.html', T.homePage(cfg, roots, counts));
 write('recent.html', T.recentPage(cfg, articles));
 
 // RoadMap：文件名含 roadmap 的文章 → 链接改写后的 md + 鱼骨图页面 + 列表页
+const roadmaps = buildRoadmaps(cfg, articles, resolve);
 for (const it of roadmaps) {
   write(`${it.path}.html`, T.roadmapPage(cfg, it));
 }

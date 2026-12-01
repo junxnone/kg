@@ -409,3 +409,6 @@ iframe.graph:-webkit-full-screen{width:100vw!important;height:100vh!important;bo
   .cloud .tag{font-size:calc((0.72 + (var(--f) - 0.8) * 0.4) * 1em)}
   .cloud .layer{gap:2px 10px;padding:10px 2px}
 }
+
+/* 超长标签名（如"Traditional Machine Learning 传统机器学习"）不再把页面撑宽：放不下时在标签内换行，居中对齐 */
+.cloud .tag{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:center}

@@ -8,7 +8,7 @@ export const isRoadmap = (a) => /roadmap/i.test(a.file);
 const LOOKS_INTERNAL = /^(?:https?:\/\/junxnone\.github\.io\/[\w.-]+\/)?(?:#?\/|\.\/)?\d{4}_/;
 
 export function buildRoadmaps(cfg, articles, resolve) {
-  return articles.filter(isRoadmap).map((a) => {
+  const items = articles.filter(isRoadmap).map((a) => {
     let unresolved = 0;
     const fixHref = (u) => {
       const to = resolve(u, a.repo);
@@ -33,4 +33,17 @@ export function buildRoadmaps(cfg, articles, resolve) {
       path: `roadmap/${a.repo}/${encodeURIComponent(a.file)}`, // 不含扩展名
     };
   });
+  return sortRoadmaps(cfg, items);
+}
+
+// 列表顺序按 cfg.roadmapOrder 排：'AI' = 标题（去掉 RoadMap 后缀）等于它；'repo:opt' = 属于该库；
+// 没列出的排在后面，保持原来的相对顺序（稳定排序）
+export function sortRoadmaps(cfg, items) {
+  const order = (cfg.roadmapOrder || []).map((s) => s.toLowerCase());
+  const name = (it) => it.a.title.replace(/\s*roadmap\s*$/i, '').trim().toLowerCase();
+  const rank = (it) => {
+    const i = order.findIndex((o) => (o.startsWith('repo:') ? o.slice(5) === it.a.repo : o === name(it)));
+    return i < 0 ? order.length : i;
+  };
+  return items.map((it, i) => ({ it, i, r: rank(it) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.it);
 }

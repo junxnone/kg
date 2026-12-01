@@ -149,17 +149,26 @@
       }
     };
 
-    // 缓存：命中则同步渲染，再后台校验更新
-    const cached = ss.get('kg-tree');
+    // 缓存：命中则同步渲染，再后台校验更新。
+    // 每次构建出的页面都带 data-build；tree.json 的地址和会话缓存都按它区分：发布了新文章后，新页面请求的是新地址，
+    // 不会再用到旧目录（旧目录里没有新文章，侧边栏就找不到、定位不到它）；Service Worker / 浏览器 / CDN 的缓存按地址区分，自然失效
+    const BUILD = document.body.dataset.build || '';
+    const cached = ss.get('kg-tree-v') === BUILD ? ss.get('kg-tree') : null;
     const fresh = cached && Date.now() - (+ss.get('kg-tree-ts') || 0) < 300000;
-    const key = base + 'tree.json';
+    const key = base + 'tree.json' + (BUILD ? '?v=' + BUILD : '');
     let drawn = false;
     if (cached) { try { render(JSON.parse(cached)); restoreScroll(); drawn = true; } catch {} }
+    // 清掉 Service Worker 缓存里旧版本的 tree.json（每次构建一个地址，不清会越积越多）
+    if (BUILD && window.caches) caches.keys().then((ks) => ks.forEach((k) => caches.open(k).then((c) => c.keys().then((reqs) => reqs.forEach((r) => {
+      const u = new URL(r.url);
+      if (u.pathname.endsWith('/tree.json') && u.search !== '?v=' + BUILD) c.delete(r);
+    })))));
     if (!(drawn && fresh)) {
       fetch(key)
         .then((r) => r.text())
         .then((txt) => {
           ss.set('kg-tree-ts', String(Date.now()));
+          ss.set('kg-tree-v', BUILD);
           if (drawn && txt === cached) return;
           ss.set('kg-tree', txt);
           render(JSON.parse(txt));
@@ -608,7 +617,7 @@ ${editId === n.id ? `<textarea>${esc(n.text)}</textarea><div class="note-foot"><
   if (!btn) return;
   const base = document.body.dataset.base || '/';
   const MIN_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 650;
-  const load = () => (load.p = load.p || fetch(base + 'random.json').then((r) => r.json()).catch((e) => { load.p = null; throw e; }));
+  const load = () => (load.p = load.p || fetch(base + 'random.json' + (document.body.dataset.build ? '?v=' + document.body.dataset.build : '')).then((r) => r.json()).catch((e) => { load.p = null; throw e; }));
   // 提前在空闲时 / 鼠标移到按钮上时预取列表，点击时通常已就绪
   btn.addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
   (window.requestIdleCallback || setTimeout)(() => load().catch(() => {}));

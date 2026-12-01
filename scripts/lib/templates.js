@@ -23,7 +23,7 @@ export function layout(cfg, { title, body, sidebar = false, toc = [], math = fal
 ${math ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">' : ''}
 ${head}
 </head>
-<body data-base="${b}" class="${cls}">
+<body data-base="${b}" data-build="${cfg.build || ''}" class="${cls}">
 <header class="top">
   <a class="brand" href="${b}">${esc(cfg.title)}</a>
   <nav>

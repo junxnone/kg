@@ -19,6 +19,7 @@ const arg = (k, d) => {
 };
 const SRC = path.resolve(arg('--src', path.join(ROOT, 'sources')));
 const OUT = path.resolve(arg('--out', path.join(ROOT, 'dist')));
+cfg.build = Date.now().toString(36); // 本次构建的版本号：写进每个页面（data-build），tree.json / random.json 的地址带上它，旧缓存自然失效
 
 const write = (rel, content) => {
   const f = path.join(OUT, rel);

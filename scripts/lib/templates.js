@@ -114,7 +114,7 @@ export function tagsIndexPage(cfg, tags, tagFile) {
   // 词云：字号按词频（对数）缩放；颜色按名称哈希取色相
   const size = (n) => (0.8 + 2.7 * Math.log(n) / Math.log(max + 1)).toFixed(2);
   const tag = ([t, arts]) =>
-    `<a class="tag" data-n="${arts.length}" title="${arts.length} 篇" style="font-size:${size(arts.length)}em;--h:${hash(t) % 360}" href="${cfg.basePath}tags/${tagFile(t)}.html">${esc(t)}</a>`;
+    `<a class="tag" data-n="${arts.length}" title="${arts.length} 篇" style="--f:${size(arts.length)};--h:${hash(t) % 360}" href="${cfg.basePath}tags/${tagFile(t)}.html">${esc(t)}</a>`;
   // 频率从高到低，每 50 个一层；层内用固定种子洗牌（构建结果稳定），所以每层内位置随机
   let seed = 20240607;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);

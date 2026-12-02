@@ -115,7 +115,7 @@ for (const it of roadmaps) {
 }
 write('roadmap/index.html', T.roadmapIndexPage(cfg, roadmaps));
 // Timeline：文件名含 timeline 的文章，每篇一张卡片，点开是时间线渲染页
-const timelines = buildTimelines(cfg, articles, md, resolve, stats);
+const timelines = buildTimelines(cfg, articles);
 for (const it of timelines) write(`${it.path}.html`, T.timelinePage(cfg, it));
 write('timeline/index.html', T.timelineIndexPage(cfg, timelines));
 write('search.html', T.searchPage(cfg));

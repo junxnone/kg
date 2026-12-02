@@ -250,15 +250,16 @@ ${items.length ? `<div class="cards">${items.map(card).join('')}</div>` : '<p>�
   return layout(cfg, { title: 'Timeline', body });
 }
 
-// 单个 Timeline：构建阶段把事件拆好并渲染正文（见 markdown.js timelineHtml），时间轴由 assets/timeline.js 在浏览器里画
+// 单个 Timeline：和 RoadMap 一样的鱼骨图（见 timelines.js / fishbone.js），骨线由 assets/fishbone.js 在浏览器里画
 export function timelinePage(cfg, it) {
   const b = cfg.basePath;
   const edit = it.a.edit || `https://github.com/${it.repo.repo}/issues/${Number(it.a.num)}`;
   const body = `<div class="head"><div class="crumbs"><a href="${b}timeline/">Timeline</a> › ${esc(it.repo.title)}</div><a class="edit-btn" href="${esc(edit)}" target="_blank" rel="noopener" title="Edit：在 GitHub 打开对应 issue 编辑" aria-label="Edit">✏️ E</a></div>
 <h1>${esc(it.a.title)}</h1>
-<div class="fb-legend"><a href="${b}${it.a.repo}/${enc(it.a.file)}.html">查看原文</a></div>
-${it.html}`;
-  return layout(cfg, { title: it.a.title, body, math: it.hasMath, cls: 'roadmap' });
+<div class="fb-legend"><span class="fb-lg plain">${it.events} 个事件</span><a href="${b}${it.a.repo}/${enc(it.a.file)}.html">查看原文</a></div>
+<div class="fb"><div class="fb-wrap">${it.html}</div></div>
+<script src="${b}assets/fishbone.js" defer></script>`;
+  return layout(cfg, { title: it.a.title, body, cls: 'roadmap' });
 }
 
 // 单个 RoadMap：构建阶段生成的鱼骨图 HTML（见 fishbone.js），骨线由 assets/fishbone.js 在浏览器里画

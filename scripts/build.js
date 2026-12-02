@@ -11,6 +11,7 @@ import { safeName } from './lib/util.js';
 import * as T from './lib/templates.js';
 import { writePwa } from './lib/pwa.js';
 import { buildRoadmaps } from './lib/roadmap.js';
+import { buildTimelines } from './lib/timelines.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => {
@@ -113,6 +114,9 @@ for (const it of roadmaps) {
   write(`${it.path}.html`, T.roadmapPage(cfg, it));
 }
 write('roadmap/index.html', T.roadmapIndexPage(cfg, roadmaps));
+// Timeline：文件名含 timeline 的文章聚合成一张鱼骨图（每篇一个主题）
+const timelines = buildTimelines(cfg, articles);
+write('timeline/index.html', T.timelineIndexPage(cfg, timelines));
 write('search.html', T.searchPage(cfg));
 write('notes.html', T.notesPage(cfg));
 // 3DKG：graph.html 是一个个小方块（All + 每个 RoadMap 一个），点开进入 graph/<id>.html 查看对应的 3D 图；
@@ -148,5 +152,6 @@ fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true
 writePwa(cfg, OUT);
 
 console.log(`pages: ${articles.length} articles, ${tags.size} tags, ${roadmaps.length} roadmaps`);
+console.log(`timelines: ${timelines.items.length} topics, ${timelines.items.reduce((s, it) => s + it.events, 0)} events`);
 for (const it of roadmaps) console.log(`  roadmap ${it.a.repo}/${it.a.file}: ${it.done} done / ${it.todo} todo, ${it.unresolved} unresolved internal links`);
 console.log(`math: ${stats.math} formulas, ${stats.mathFail} failed (rendered as red source)`);

@@ -31,6 +31,7 @@ ${head}
     <a href="${b}tags/">🏷️ 标签</a>
     <a href="${b}recent.html">🆕 最近</a>
     <a href="${b}roadmap/">🗺️ RoadMap</a>
+    <a href="${b}timeline/">⏳ Timeline</a>
     <a href="${b}graph.html">🧊 3DKG</a>
     <a href="${b}notes.html">📝 笔记</a>
   </nav>
@@ -92,7 +93,7 @@ export function homePage(cfg, roots, counts) {
 <p>${total} 篇文章 · ${cfg.repos.length} 个知识库</p>
 <div class="entry">
   <a href="${cfg.basePath}tree.html">🌲 树形浏览</a>
-  <a href="${cfg.basePath}tags/">🏷️ 标签</a><a href="${cfg.basePath}recent.html">🆕 最近</a><a href="${cfg.basePath}roadmap/">🗺️ RoadMap</a><a href="${cfg.basePath}graph.html">🧊 3D 知识图谱</a><a href="${cfg.basePath}notes.html">📝 笔记</a>
+  <a href="${cfg.basePath}tags/">🏷️ 标签</a><a href="${cfg.basePath}recent.html">🆕 最近</a><a href="${cfg.basePath}roadmap/">🗺️ RoadMap</a><a href="${cfg.basePath}timeline/">⏳ Timeline</a><a href="${cfg.basePath}graph.html">🧊 3D 知识图谱</a><a href="${cfg.basePath}notes.html">📝 笔记</a>
 </div></section>
 <form class="hero-search" action="${cfg.basePath}search.html" role="search">
   <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 5.3-2.2L21 21"/></svg>
@@ -238,6 +239,16 @@ export function roadmapIndexPage(cfg, items) {
 <p class="sub">文件名含 “RoadMap” 的文章，用鱼骨图展示学习路线；绿色是已写的文章（点击打开），黄色是还没写的。共 ${items.length} 个。</p>
 ${items.length ? `<div class="cards">${items.map(card).join('')}</div>` : '<p>还没有 RoadMap。在任意知识库里新建文件名含 RoadMap 的文章（例如 <code>Linux RoadMap</code>）即可。</p>'}`;
   return layout(cfg, { title: 'RoadMap', body });
+}
+
+// Timeline 聚合：每篇 Timeline 文章一根骨（一个主题），骨上是它的事件，点事件跳到文章里对应位置
+export function timelineIndexPage(cfg, tl) {
+  const b = cfg.basePath;
+  const body = `<h1>⏳ Timeline</h1>
+<p class="sub">文件名含 “Timeline” 的文章，每篇一个主题；骨上是文章里的事件（点事件跳到原文对应位置），点主题名打开整篇文章。共 ${tl.items.length} 个主题、${tl.items.reduce((a, it) => a + it.events, 0)} 个事件。</p>
+${tl.items.length ? `<div class="fb"><div class="fb-wrap">${tl.html}</div></div>
+<script src="${b}assets/fishbone.js" defer></script>` : '<p>还没有 Timeline。在任意知识库里新建文件名含 Timeline 的文章（例如 <code>ML Transformer Timeline</code>）即可。</p>'}`;
+  return layout(cfg, { title: 'Timeline', body, cls: 'roadmap' });
 }
 
 // 单个 RoadMap：构建阶段生成的鱼骨图 HTML（见 fishbone.js），骨线由 assets/fishbone.js 在浏览器里画

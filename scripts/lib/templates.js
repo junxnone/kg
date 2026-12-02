@@ -241,14 +241,24 @@ ${items.length ? `<div class="cards">${items.map(card).join('')}</div>` : '<p>�
   return layout(cfg, { title: 'RoadMap', body });
 }
 
-// Timeline 聚合：每篇 Timeline 文章一根骨（一个主题），骨上是它的事件，点事件跳到文章里对应位置
-export function timelineIndexPage(cfg, tl) {
-  const b = cfg.basePath;
+// Timeline 列表：卡片排布和 RoadMap 列表一致，每篇 Timeline 文章一张卡片，点击进入时间线渲染页
+export function timelineIndexPage(cfg, items) {
+  const card = (it) => `<a class="card" href="${cfg.basePath}${it.path}.html"><b>${esc(it.a.title)}</b><span>${esc(it.repo.title)}${it.groups > 1 ? ` · ${it.groups} 个分组` : ''}</span><em>${it.events} 个事件</em></a>`;
   const body = `<h1>⏳ Timeline</h1>
-<p class="sub">文件名含 “Timeline” 的文章，每篇一个主题；骨上是文章里的事件（点事件跳到原文对应位置），点主题名打开整篇文章。共 ${tl.items.length} 个主题、${tl.items.reduce((a, it) => a + it.events, 0)} 个事件。</p>
-${tl.items.length ? `<div class="fb"><div class="fb-wrap">${tl.html}</div></div>
-<script src="${b}assets/fishbone.js" defer></script>` : '<p>还没有 Timeline。在任意知识库里新建文件名含 Timeline 的文章（例如 <code>ML Transformer Timeline</code>）即可。</p>'}`;
-  return layout(cfg, { title: 'Timeline', body, cls: 'roadmap' });
+<p class="sub">文件名含 “Timeline” 的文章，每篇一张卡片，点开查看时间线。共 ${items.length} 个。</p>
+${items.length ? `<div class="cards">${items.map(card).join('')}</div>` : '<p>还没有 Timeline。在任意知识库里新建文件名含 Timeline 的文章（例如 <code>ML Transformer Timeline</code>）即可。</p>'}`;
+  return layout(cfg, { title: 'Timeline', body });
+}
+
+// 单个 Timeline：构建阶段把事件拆好并渲染正文（见 markdown.js timelineHtml），时间轴由 assets/timeline.js 在浏览器里画
+export function timelinePage(cfg, it) {
+  const b = cfg.basePath;
+  const edit = it.a.edit || `https://github.com/${it.repo.repo}/issues/${Number(it.a.num)}`;
+  const body = `<div class="head"><div class="crumbs"><a href="${b}timeline/">Timeline</a> › ${esc(it.repo.title)}</div><a class="edit-btn" href="${esc(edit)}" target="_blank" rel="noopener" title="Edit：在 GitHub 打开对应 issue 编辑" aria-label="Edit">✏️ E</a></div>
+<h1>${esc(it.a.title)}</h1>
+<div class="fb-legend"><a href="${b}${it.a.repo}/${enc(it.a.file)}.html">查看原文</a></div>
+${it.html}`;
+  return layout(cfg, { title: it.a.title, body, math: it.hasMath, cls: 'roadmap' });
 }
 
 // 单个 RoadMap：构建阶段生成的鱼骨图 HTML（见 fishbone.js），骨线由 assets/fishbone.js 在浏览器里画

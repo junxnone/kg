@@ -30,7 +30,7 @@ function embedHtml(href, title, label) {
 
 // ```timeline：timelinemd 格式（见 timeline.js）。构建阶段拆成 标题 / 分组 / 事件，事件正文渲染成 HTML（公式、站内链接都照常处理），
 // 整份数据以 JSON 嵌进页面；日期解析和画图在浏览器端（assets/timeline.js，用到时才加载 vis-timeline）
-function timelineHtml(md, env, src) {
+export function timelineHtml(md, env, src) {
   const tl = parseTimelineMd(src);
   const events = tl.events.map((e) => {
     let html = '';

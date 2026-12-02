@@ -105,7 +105,7 @@ export function homePage(cfg, roots, counts) {
 }
 
 export function treePage(cfg, treeHtmlStr) {
-  return layout(cfg, { title: '树形浏览', body: `<h1>🌲 树形浏览</h1><p class="sub">点击目录展开，点击标题阅读。</p>${treeHtmlStr}` });
+  return layout(cfg, { title: '树形浏览', body: `<h1>🌲 树形浏览</h1><p class="sub">点击目录展开，点击标题阅读；上面的框按文章标题过滤。</p><div class="cards-bar"><input type="search" id="tree-page-filter" class="cards-filter" placeholder="过滤文章标题…" aria-label="过滤文章标题"><span class="cards-count"></span></div>${treeHtmlStr}` });
 }
 
 export function tagsIndexPage(cfg, tags, tagFile) {

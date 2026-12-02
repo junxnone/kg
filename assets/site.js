@@ -1020,3 +1020,39 @@ window.kgMarkmapFull = (make) => {
   input.addEventListener('input', apply);
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; apply(); } });
 })();
+
+// ---- 树形浏览页的文章标题过滤：标题含全部关键词的文章保留，目录只在有命中的子孙时保留并展开；目录名自己命中则整棵子树都显示 ----
+(() => {
+  const input = document.getElementById('tree-page-filter');
+  const root = document.querySelector('ul.tree');
+  if (!input || !root) return;
+  const count = input.parentElement.querySelector('.cards-count');
+  const items = [...root.querySelectorAll('li')];
+  const text = new Map(items.map((li) => {
+    const lab = li.querySelector(':scope > a, :scope > details > summary > a, :scope > details > summary > .dir, :scope > .dir');
+    return [li, (lab ? lab.textContent : '').toLowerCase()];
+  }));
+  const opened = new Map([...root.querySelectorAll('details')].map((d) => [d, d.open])); // 过滤前的展开状态，清空时还原
+  const kidsOf = (li) => [...li.querySelectorAll(':scope > details > ul > li')];
+  let hits = 0;
+  const walk = (li, words, inherited) => {
+    const self = words.every((w) => text.get(li).includes(w));
+    const kids = kidsOf(li);
+    let any = false;
+    for (const k of kids) any = walk(k, words, inherited || self) || any;
+    const show = !words.length || self || inherited || any;
+    li.hidden = !show;
+    if (words.length && (self || inherited) && li.querySelector(':scope > a, :scope > details > summary > a')) hits++;
+    const d = li.querySelector(':scope > details');
+    if (d) d.open = words.length ? any || self : opened.get(d);
+    return show && (self || any);
+  };
+  const apply = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    hits = 0;
+    for (const li of root.querySelectorAll(':scope > li')) walk(li, words, false);
+    count.textContent = words.length ? `${hits} 篇` : '';
+  };
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; apply(); } });
+})();

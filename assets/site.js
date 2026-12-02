@@ -992,3 +992,31 @@ window.kgMarkmapFull = (make) => {
   s.src = (document.body.dataset.base || '/') + 'assets/timeline.js';
   document.head.append(s);
 })();
+
+// ---- 卡片列表（RoadMap / Timeline / 3DKG）的主题过滤：卡片文字包含全部关键词（不分大小写）才显示 ----
+(() => {
+  const input = document.querySelector('.cards-filter');
+  const grid = document.querySelector('.cards');
+  if (!input || !grid) return;
+  const cards = [...grid.querySelectorAll('.card')];
+  const count = document.querySelector('.cards-count');
+  const texts = cards.map((c) => c.textContent.toLowerCase());
+  const empty = document.createElement('p');
+  empty.className = 'cards-empty';
+  empty.textContent = '没有匹配的主题';
+  empty.hidden = true;
+  grid.after(empty);
+  const apply = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    cards.forEach((c, i) => {
+      const hit = words.every((w) => texts[i].includes(w));
+      c.hidden = !hit;
+      if (hit) n++;
+    });
+    empty.hidden = n > 0;
+    count.textContent = words.length ? `${n} / ${cards.length}` : '';
+  };
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; apply(); } });
+})();

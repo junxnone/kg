@@ -38,6 +38,10 @@ pre.mermaid{background:none;text-align:center}
 .card{display:flex;flex-direction:column;padding:14px;border:1px solid var(--bd);border-radius:10px;color:var(--fg)}
 .card:hover{border-color:var(--accent);text-decoration:none}
 .card span{color:var(--sub);font-size:.85em}.card em{color:var(--accent);font-style:normal;margin-top:6px}
+.cards-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.cards-filter{flex:1;max-width:360px;min-width:0;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:.95em}
+.cards-count{color:var(--sub);font-size:.85em}
+.card[hidden]{display:none}
 .list{list-style:none;padding:0}
 .list li{padding:6px 0;border-bottom:1px solid var(--bd)}
 .list .sub{margin-left:6px}.list time{float:right;color:var(--sub);font-size:.85em}

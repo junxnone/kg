@@ -176,7 +176,7 @@ export function graphIndexPage(cfg, tabs) {
   };
   const body = `<h1>🧊 3DKG</h1>
 <p class="sub">3D 知识图谱。All 是整站，其余每个方块对应 RoadMap 页面下的一张 RoadMap（节点 = 层次 / 主题 / 条目），点开查看对应的 3D 图。共 ${tabs.length} 个。</p>
-<div class="cards">${tabs.map(card).join('')}</div>`;
+${cardsFilter()}<div class="cards">${tabs.map(card).join('')}</div>`;
   return layout(cfg, { title: '3DKG', body });
 }
 
@@ -237,7 +237,7 @@ export function roadmapIndexPage(cfg, items) {
   };
   const body = `<h1>🗺️ RoadMap</h1>
 <p class="sub">文件名含 “RoadMap” 的文章，用鱼骨图展示学习路线；绿色是已写的文章（点击打开），黄色是还没写的。共 ${items.length} 个。</p>
-${items.length ? `<div class="cards">${items.map(card).join('')}</div>` : '<p>还没有 RoadMap。在任意知识库里新建文件名含 RoadMap 的文章（例如 <code>Linux RoadMap</code>）即可。</p>'}`;
+${items.length ? `${cardsFilter()}<div class="cards">${items.map(card).join('')}</div>` : '<p>还没有 RoadMap。在任意知识库里新建文件名含 RoadMap 的文章（例如 <code>Linux RoadMap</code>）即可。</p>'}`;
   return layout(cfg, { title: 'RoadMap', body });
 }
 
@@ -246,7 +246,7 @@ export function timelineIndexPage(cfg, items) {
   const card = (it) => `<a class="card" href="${cfg.basePath}${it.path}.html"><b>${esc(it.a.title)}</b><span>${esc(it.repo.title)}${it.groups > 1 ? ` · ${it.groups} 个分组` : ''}</span><em>${it.events} 个事件</em></a>`;
   const body = `<h1>⏳ Timeline</h1>
 <p class="sub">文件名含 “Timeline” 的文章，每篇一张卡片，点开查看时间线。共 ${items.length} 个。</p>
-${items.length ? `<div class="cards">${items.map(card).join('')}</div>` : '<p>还没有 Timeline。在任意知识库里新建文件名含 Timeline 的文章（例如 <code>ML Transformer Timeline</code>）即可。</p>'}`;
+${items.length ? `${cardsFilter()}<div class="cards">${items.map(card).join('')}</div>` : '<p>还没有 Timeline。在任意知识库里新建文件名含 Timeline 的文章（例如 <code>ML Transformer Timeline</code>）即可。</p>'}`;
   return layout(cfg, { title: 'Timeline', body });
 }
 
@@ -274,3 +274,6 @@ export function roadmapPage(cfg, it) {
 <script src="${b}assets/fishbone.js" defer></script>`;
   return layout(cfg, { title: it.a.title, body, cls: 'roadmap' });
 }
+
+// 卡片列表（RoadMap / Timeline / 3DKG）上方的过滤框，过滤逻辑在 assets/site.js（按卡片文字匹配，空格分隔的词都要命中）
+const cardsFilter = () => '<div class="cards-bar"><input type="search" class="cards-filter" placeholder="过滤主题…" aria-label="过滤主题"><span class="cards-count"></span></div>';

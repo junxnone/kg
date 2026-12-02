@@ -9,7 +9,7 @@ export default {
   // 3D 图谱查看器（jstools 3dkg），通过 ?json= 加载本站 kg.json
   viewer3d: 'https://junxnone.github.io/jstools/3dkg/',
   // RoadMap 列表的顺序：'AI' 按标题（去掉 RoadMap 后缀）匹配，'repo:opt' 按所属库匹配；没列出的排在后面
-  roadmapOrder: ['AI', 'CV', 'Linux', 'repo:opt', '开发工具', '硬件', '数据处理', 'Git', 'Math'],
+  roadmapOrder: ['AI', 'CV', 'Tools OV', 'Linux', 'repo:opt', '开发工具', '硬件', '数据处理', 'Git', 'Math'],
   // 源库：docs 下顶层的 NNNN_*.md（docs/bk 不处理）
   repos: [
     { name: 'aiwiki', title: 'AI Wiki', desc: '机器学习 / 深度学习 / 工具', repo: 'junxnone/aiwiki' },

@@ -984,3 +984,11 @@ window.kgMarkmapFull = (make) => {
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
   top.addEventListener('focusin', () => body.classList.remove('top-hidden'));
 })();
+
+// ---- 时间线（```timeline 代码块）：页面里有 .kg-tl 才加载 timeline.js（它再按需加载 vis-timeline）----
+(() => {
+  if (!document.querySelector('.kg-tl')) return;
+  const s = document.createElement('script');
+  s.src = (document.body.dataset.base || '/') + 'assets/timeline.js';
+  document.head.append(s);
+})();

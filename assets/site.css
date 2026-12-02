@@ -412,3 +412,24 @@ iframe.graph:-webkit-full-screen{width:100vw!important;height:100vh!important;bo
 
 /* 超长标签名（如"Traditional Machine Learning 传统机器学习"）不再把页面撑宽：放不下时在标签内换行，居中对齐 */
 .cloud .tag{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:center}
+
+/* ---- 时间线（```timeline，timelinemd 格式）---- */
+.kg-tl{margin:1em 0 1.5em}
+.kg-tl-title{font-weight:700;margin-bottom:.3em}
+.kg-tl-nav{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.kg-tl-nav button{padding:2px 10px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--fg);font:inherit;font-size:.85em;cursor:pointer}
+.kg-tl-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.kg-tl-hint{color:var(--sub);font-size:.8em;margin-left:6px}
+.kg-tl-errors:not(:empty){color:#e03131;white-space:pre-wrap;font-family:monospace;font-size:.85em;margin:6px 0}
+.kg-tl-viz .vis-timeline{border-color:var(--bd);border-radius:6px;font-size:.85em}
+.kg-tl-detail{border-top:1px solid var(--bd);margin-top:8px;padding:8px 12px;background:var(--side);border-radius:0 0 6px 6px}
+.kg-tl-detail-title{font-weight:600;color:var(--sub);margin-bottom:4px}
+.kg-tl .vis-item.expected{background-color:transparent;border-style:dashed!important;z-index:0}
+.kg-tl .vis-item.vis-range{min-width:30px}
+.kg-tl .vis-item.vis-background{min-width:10px}
+.kg-tl .vis-item.vis-range .vis-item-overflow,.kg-tl .vis-item.vis-background .vis-item-overflow{overflow:visible}
+.kg-tl .vis-item.vis-range .vis-item-content{max-width:none}
+[data-theme=dark] .kg-tl-viz .vis-time-axis .vis-text,[data-theme=dark] .kg-tl-viz .vis-label .vis-inner{color:var(--sub)}
+[data-theme=dark] .kg-tl-viz .vis-panel,[data-theme=dark] .kg-tl-viz .vis-time-axis .vis-grid.vis-minor{border-color:var(--bd)}
+[data-theme=dark] .kg-tl-viz .vis-item{background:#2b4c6f;border-color:#58a6ff;color:var(--fg)}
+[data-theme=dark] .kg-tl-viz .vis-item.vis-background{background:rgba(88,166,255,.15)}

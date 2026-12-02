@@ -3,6 +3,7 @@ import anchor from 'markdown-it-anchor';
 import katex from 'katex';
 import hljs from 'highlight.js/lib/common';
 import { esc, outsideCode } from './util.js';
+import { parseTimelineMd } from './timeline.js';
 
 // 内部链接：/NNNN_x  #/NNNN_x  ./NNNN_x  NNNN_x.md  https://junxnone.github.io/<repo>/#/NNNN_x
 const INTERNAL_RE = /^(?:https?:\/\/junxnone\.github\.io\/([\w.-]+)\/)?(?:#?\/|\.\/)?(\d{4})_[^?#]*?(?:\.md)?(?:[?#].*)?$/;
@@ -27,6 +28,24 @@ function embedHtml(href, title, label) {
   return '';
 }
 
+// ```timeline：timelinemd 格式（见 timeline.js）。构建阶段拆成 标题 / 分组 / 事件，事件正文渲染成 HTML（公式、站内链接都照常处理），
+// 整份数据以 JSON 嵌进页面；日期解析和画图在浏览器端（assets/timeline.js，用到时才加载 vis-timeline）
+function timelineHtml(md, env, src) {
+  const tl = parseTimelineMd(src);
+  const events = tl.events.map((e) => {
+    let html = '';
+    if (e.bodyMd) {
+      const e2 = { repo: env.repo, resolveLink: env.resolveLink, math: [], stats: env.stats };
+      html = md.render(extractMath(e.bodyMd, e2), e2).replace(/KGMATH(\d+)END/g, (_, i) => e2.math[+i]);
+      for (const _m of e2.math) env.math.push(''); // 让页面引入 katex.css（env.math 非空即视为有公式）
+    }
+    return { group: e.group, heading: e.heading, bodyHtml: html };
+  });
+  // JSON 放进 <script type="application/json">：把 < 转成 <，避免正文里的 </script> 提前结束
+  const json = JSON.stringify({ title: tl.title, options: tl.options, groups: tl.groups, events }).replace(/</g, String.fromCharCode(92) + 'u003c');
+  return `<div class="kg-tl"><script type="application/json" class="kg-tl-data">${json}</script></div>\n`;
+}
+
 export function createMarkdown() {
   const md = new MarkdownIt({
     html: true,
@@ -46,6 +65,7 @@ export function createMarkdown() {
   md.renderer.rules.fence = (tokens, idx, opts, env, self) => {
     const t = tokens[idx];
     const lang = t.info.trim().split(/\s+/)[0];
+    if (lang === 'timeline') return timelineHtml(md, env, t.content);
     if (lang === 'mermaid') return `<pre class="mermaid">${esc(t.content)}</pre>\n`;
     if (lang === 'markmap') return `<div class="markmap"><script type="text/template">\n${t.content.replace(/<\/script/gi, '<\\/script')}</script></div>\n`;
     return fence(tokens, idx, opts, env, self);

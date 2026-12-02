@@ -4,6 +4,7 @@ import katex from 'katex';
 import hljs from 'highlight.js/lib/common';
 import { esc, outsideCode } from './util.js';
 import { parseTimelineMd } from './timeline.js';
+import cjkStrong from './cjkstrong.js';
 
 // 内部链接：/NNNN_x  #/NNNN_x  ./NNNN_x  NNNN_x.md  https://junxnone.github.io/<repo>/#/NNNN_x
 const INTERNAL_RE = /^(?:https?:\/\/junxnone\.github\.io\/([\w.-]+)\/)?(?:#?\/|\.\/)?(\d{4})_[^?#]*?(?:\.md)?(?:[?#].*)?$/;
@@ -60,6 +61,7 @@ export function createMarkdown() {
     },
   });
   md.use(anchor, { level: [1, 2, 3, 4, 5, 6] });
+  md.use(cjkStrong); // 中文标点旁的 **加粗**（标准规则会失败）
 
   const fence = md.renderer.rules.fence;
   md.renderer.rules.fence = (tokens, idx, opts, env, self) => {

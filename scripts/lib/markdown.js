@@ -31,17 +31,19 @@ function embedHtml(href, title, label) {
 
 // ```timeline：timelinemd 格式（见 timeline.js）。构建阶段拆成 标题 / 分组 / 事件，事件正文渲染成 HTML（公式、站内链接都照常处理），
 // 整份数据以 JSON 嵌进页面；日期解析和画图在浏览器端（assets/timeline.js，用到时才加载 vis-timeline）
+
+// 渲染一段 Markdown 片段（公式、站内链接都照常处理）；env.math 追加占位项，让页面引入 katex.css
+export function renderFragment(md, env, bodyMd) {
+  if (!bodyMd) return '';
+  const e2 = { repo: env.repo, resolveLink: env.resolveLink, math: [], stats: env.stats };
+  const html = md.render(extractMath(bodyMd, e2), e2).replace(/KGMATH(\d+)END/g, (_, i) => e2.math[+i]);
+  for (const _m of e2.math) env.math.push('');
+  return html;
+}
+
 function timelineHtml(md, env, src) {
   const tl = parseTimelineMd(src);
-  const events = tl.events.map((e) => {
-    let html = '';
-    if (e.bodyMd) {
-      const e2 = { repo: env.repo, resolveLink: env.resolveLink, math: [], stats: env.stats };
-      html = md.render(extractMath(e.bodyMd, e2), e2).replace(/KGMATH(\d+)END/g, (_, i) => e2.math[+i]);
-      for (const _m of e2.math) env.math.push(''); // 让页面引入 katex.css（env.math 非空即视为有公式）
-    }
-    return { group: e.group, heading: e.heading, bodyHtml: html };
-  });
+  const events = tl.events.map((e) => ({ group: e.group, heading: e.heading, bodyHtml: renderFragment(md, env, e.bodyMd) }));
   // JSON 放进 <script type="application/json">：把 < 转成 <，避免正文里的 </script> 提前结束
   const json = JSON.stringify({ title: tl.title, options: tl.options, groups: tl.groups, events }).replace(/</g, String.fromCharCode(92) + 'u003c');
   return `<div class="kg-tl"><script type="application/json" class="kg-tl-data">${json}</script></div>\n`;

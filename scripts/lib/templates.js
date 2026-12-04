@@ -256,10 +256,13 @@ export function timelinePage(cfg, it) {
   const edit = it.a.edit || `https://github.com/${it.repo.repo}/issues/${Number(it.a.num)}`;
   const body = `<div class="head"><div class="crumbs"><a href="${b}timeline/">Timeline</a> › ${esc(it.repo.title)}</div><a class="edit-btn" href="${esc(edit)}" target="_blank" rel="noopener" title="Edit：在 GitHub 打开对应 issue 编辑" aria-label="Edit">✏️ E</a></div>
 <h1>${esc(it.a.title)}</h1>
-<div class="fb-legend"><span class="fb-lg plain">${it.events} 个事件</span><a href="${b}${it.a.repo}/${enc(it.a.file)}.html">查看原文</a></div>
+<div class="fb-legend"><span class="fb-lg plain">${it.events} 个事件</span><span>点击事件查看详情，悬停预览第一句</span><a href="${b}${it.a.repo}/${enc(it.a.file)}.html">查看原文</a></div>
 <div class="fb"><div class="fb-wrap">${it.html}</div></div>
-<script src="${b}assets/fishbone.js" defer></script>`;
-  return layout(cfg, { title: it.a.title, body, cls: 'roadmap' });
+<script type="application/json" id="tl-events">${it.json}</script>
+<aside id="tl-panel" class="tl-panel" hidden aria-live="polite"><div class="tl-ph"><b class="tl-ptitle"></b><button type="button" class="tl-pclose" aria-label="关闭">✕</button></div><div class="tl-pbody"></div><div class="tl-pfoot"><a class="tl-pjump" href="#">在原文中查看 →</a><span class="tl-pnav"><button type="button" class="tl-pprev">‹ 上一个</button><button type="button" class="tl-pnext">下一个 ›</button></span></div></aside>
+<script src="${b}assets/fishbone.js" defer></script>
+<script src="${b}assets/timeline-panel.js" defer></script>`;
+  return layout(cfg, { title: it.a.title, body, math: it.hasMath, cls: 'roadmap' });
 }
 
 // 单个 RoadMap：构建阶段生成的鱼骨图 HTML（见 fishbone.js），骨线由 assets/fishbone.js 在浏览器里画

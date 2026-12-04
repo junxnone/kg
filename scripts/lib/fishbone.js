@@ -71,9 +71,11 @@ export function fishboneHtml({ levels, tree }, title) {
       .map((g) => {
         const chips = g.items.map((x) => {
           const kind = x.done === null ? 'plain' : x.done ? 'done' : 'todo';
+          // 事件小块（Timeline 页）：data-ev 是事件序号（点开详情面板），title 是悬停提示
+          const extra = `${x.ev !== undefined ? ` data-ev="${x.ev}"` : ''}${x.tip ? ` title="${esc(x.tip)}"` : ''}`;
           return x.href
-            ? `<a class="fb-chip ${kind}" href="${esc(x.href)}"${/^https?:/i.test(x.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(x.text)}</a>`
-            : `<span class="fb-chip ${kind}">${esc(x.text)}</span>`;
+            ? `<a class="fb-chip ${kind}" href="${esc(x.href)}"${extra}${/^https?:/i.test(x.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(x.text)}</a>`
+            : `<span class="fb-chip ${kind}"${extra}>${esc(x.text)}</span>`;
         }).join('');
         return `<div class="fb-grp"><div class="fb-gname">${link(g.name, g.href)}</div><div class="fb-items">${chips}</div></div>`;
       }).join('');

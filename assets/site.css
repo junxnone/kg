@@ -437,3 +437,23 @@ iframe.graph:-webkit-full-screen{width:100vw!important;height:100vh!important;bo
 [data-theme=dark] .kg-tl-viz .vis-panel,[data-theme=dark] .kg-tl-viz .vis-time-axis .vis-grid.vis-minor{border-color:var(--bd)}
 [data-theme=dark] .kg-tl-viz .vis-item{background:#2b4c6f;border-color:#58a6ff;color:var(--fg)}
 [data-theme=dark] .kg-tl-viz .vis-item.vis-background{background:rgba(88,166,255,.15)}
+
+/* ---- Timeline 页的事件详情面板（assets/timeline-panel.js） ---- */
+.fb-chip[data-ev]{cursor:pointer}
+.fb-chip.fb-active{outline:2px solid var(--accent);outline-offset:1px}
+.tl-panel{position:fixed;right:70px;bottom:16px;z-index:25;width:min(440px,calc(100vw - 100px));max-height:62vh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.tl-panel[hidden]{display:none}
+.tl-ph{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 6px;border-bottom:1px solid var(--bd)}
+.tl-ptitle{flex:1;font-size:1.02em;line-height:1.4}
+.tl-pclose{border:0;background:transparent;color:var(--sub);font-size:1.1em;cursor:pointer;padding:0 4px}
+.tl-pclose:hover{color:var(--fg)}
+.tl-pbody{padding:8px 14px;overflow:auto;line-height:1.7;font-size:.95em;overflow-wrap:anywhere}
+.tl-pbody p{margin:.4em 0}.tl-pbody>:first-child{margin-top:0}.tl-pbody>:last-child{margin-bottom:0}
+.tl-empty{color:var(--sub)}
+.tl-pfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 10px;border-top:1px solid var(--bd);font-size:.88em}
+.tl-pnav{display:flex;gap:6px}
+.tl-pnav button{padding:2px 9px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer;font:inherit}
+.tl-pnav button:disabled{opacity:.4;cursor:default}
+@media(max-width:799px){
+  .tl-panel{left:0;right:0;width:auto;bottom:calc(50px + env(safe-area-inset-bottom,0px));max-height:55vh;border-radius:12px 12px 0 0;border-width:1px 0 0}
+}

@@ -342,7 +342,146 @@
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const base = document.body.dataset.base || '/';
   const when = (t) => new Date(t).toLocaleString('zh-CN', { hour12: false }).slice(0, 16);
-  const body = (n) => `<label class="todo${n.done ? ' done' : ''}"><input type="checkbox" data-id="${n.id}"${n.done ? ' checked' : ''}><span>${n.quote ? `<blockquote class="note-q">${esc(n.quote)}</blockquote>` : ''}${esc(n.text)}</span></label>`;
+
+  // ---- 引用快照：把选中的内容做成净化后的 HTML（保留标题层级、列表、表格、代码、公式），显示时也净化一遍（导入的笔记不可信）----
+  const QUOTE_MAX = 3000;    // 引用的纯文本最多多少字（在块边界截断）
+  const HTML_MAX = 60000;    // 引用的 HTML 最多多少字节
+  const KEEP = new Set('P BR STRONG B EM I CODE PRE BLOCKQUOTE UL OL LI H1 H2 H3 H4 H5 H6 TABLE THEAD TBODY TR TH TD A SUP SUB DEL S SPAN IMG HR'.split(' '));
+  const DROP = new Set('SCRIPT STYLE IFRAME OBJECT EMBED BUTTON INPUT TEXTAREA SELECT FORM LINK META NOSCRIPT TEMPLATE CANVAS VIDEO AUDIO'.split(' '));
+  const KATEX_SVG = new Set(['svg', 'path', 'line']);
+  const SVG_ATTR = new Set(['viewbox', 'preserveaspectratio', 'd', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'stroke-width', 'stroke', 'fill']);
+  const STYLE_OK = /^(height|width|min-width|top|bottom|left|right|margin(-left|-right|-top|-bottom)?|padding(-left|-right)?|vertical-align|border-(bottom|top|left|right)-width|color)$/;
+  const cleanStyle = (s) => String(s).split(';').map((d) => d.trim()).filter((d) => {
+    const i = d.indexOf(':');
+    return i > 0 && STYLE_OK.test(d.slice(0, i).trim().toLowerCase()) && /^[-+0-9a-z.%\s(),#]*$/i.test(d.slice(i + 1)) && !/url|expression/i.test(d);
+  }).join(';');
+  const safeHref = (h) => (/^(\/|#|https?:\/\/)/i.test(h) ? h : '');
+  const safeClass = (el, inKatex) => String(el.getAttribute('class') || '').split(/\s+/).filter((c) => (inKatex ? /^[\w-]+$/.test(c) : /^(katex|hljs)[\w-]*$/.test(c))).join(' ');
+
+  // 把 src 里的节点净化后追加到 out；inKatex：在公式内部（需要保留样式和 svg）
+  function clean(src, out, inKatex) {
+    for (const node of [...src.childNodes]) {
+      if (node.nodeType === 3) { out.append(node.data); continue; }
+      if (node.nodeType !== 1) continue;
+      const tag = node.tagName.toUpperCase(), cls = String(node.getAttribute('class') || '');
+      if (DROP.has(tag) || /(^|\s)(katex-mathml|header-anchor|copy-btn)(\s|$)/.test(cls)) continue;
+      const isSvg = node.namespaceURI === 'http://www.w3.org/2000/svg';
+      if (isSvg ? !(inKatex && KATEX_SVG.has(node.localName)) : !KEEP.has(tag)) { clean(node, out, inKatex); continue; } // 未知标签：丢掉标签，保留内容
+      const k = inKatex || /(^|\s)katex(\s|$)/.test(cls);
+      const el = isSvg ? document.createElementNS('http://www.w3.org/2000/svg', node.localName) : document.createElement(tag);
+      if (isSvg) {
+        for (const a of node.attributes) if (SVG_ATTR.has(a.name.toLowerCase())) el.setAttribute(a.name, a.value);
+        const st = cleanStyle(node.getAttribute('style') || ''); if (st) el.setAttribute('style', st);
+      } else {
+        const c = safeClass(node, k); if (c) el.className = c;
+        if (k) { const st = cleanStyle(node.getAttribute('style') || ''); if (st) el.setAttribute('style', st); }
+        if (tag === 'A') {
+          let h = node.getAttribute('href') || '';
+          try { const u = new URL(h, location.href); h = u.origin === location.origin ? u.pathname + u.search + u.hash : u.href; } catch { h = ''; }
+          h = safeHref(h);
+          if (h) { el.setAttribute('href', h); if (!h.startsWith('/') && !h.startsWith('#')) { el.target = '_blank'; el.rel = 'noopener'; } }
+        } else if (tag === 'IMG') {
+          let s = node.getAttribute('src') || '';
+          try { const u = new URL(s, location.href); s = u.origin === location.origin ? u.pathname + u.search : u.href; } catch { s = ''; }
+          s = safeHref(s);
+          if (!s) continue;
+          el.setAttribute('src', s); el.setAttribute('alt', node.getAttribute('alt') || ''); el.loading = 'lazy';
+        } else if (tag === 'TD' || tag === 'TH') {
+          for (const a of ['colspan', 'rowspan']) if (/^\d{1,2}$/.test(node.getAttribute(a) || '')) el.setAttribute(a, node.getAttribute(a));
+        }
+      }
+      if (tag !== 'IMG' && tag !== 'BR' && tag !== 'HR') clean(node, el, k);
+      out.append(el);
+    }
+  }
+  // 选区截出来的结构可能不完整（只有 li / tr 没有外层）：补上 ul / table
+  function wrapOrphans(root) {
+    const wrap = (names, mk) => {
+      let box = null;
+      for (const ch of [...root.childNodes]) {
+        if (ch.nodeType === 1 && names.includes(ch.tagName)) { if (!box) { box = mk(); root.insertBefore(box, ch); } box.append(ch); } else box = null;
+      }
+    };
+    wrap(['LI'], () => document.createElement('ul'));
+    wrap(['TR', 'THEAD', 'TBODY'], () => { const t = document.createElement('table'); return t; });
+  }
+  const sanitizeCache = new Map();
+  function sanitizeHtml(html) {
+    if (sanitizeCache.has(html)) return sanitizeCache.get(html);
+    const doc = new DOMParser().parseFromString('<body>' + html, 'text/html');
+    const out = document.createElement('div');
+    clean(doc.body, out, false);
+    wrapOrphans(out);
+    sanitizeCache.set(html, out.innerHTML);
+    return out.innerHTML;
+  }
+  // 纯文本版：用于搜索、导出和样式丢失时的显示；标题带 #，列表带 -，公式还原成 $TeX$
+  function textOf(root) {
+    let s = '';
+    const nl = () => { if (s && !s.endsWith('\n')) s += '\n'; };
+    const walk = (el, inPre) => {
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3) { s += inPre ? n.data : n.data.replace(/\s*\n\s*/g, ' '); continue; }
+        if (n.nodeType !== 1) continue;
+        const tag = n.tagName.toUpperCase(), cls = String(n.getAttribute('class') || '');
+        if (DROP.has(tag)) continue;
+        if (/(^|\s)katex(\s|$)/.test(cls)) {
+          const a = n.querySelector('annotation[encoding="application/x-tex"]');
+          const tex = a ? a.textContent.trim() : n.textContent;
+          s += n.closest('.katex-display') ? `$$${tex}$$` : `$${tex}$`;
+          continue;
+        }
+        if (/(^|\s)(katex-mathml|header-anchor|copy-btn)(\s|$)/.test(cls)) continue;
+        if (tag === 'BR') { s += '\n'; continue; }
+        const block = /^(P|DIV|LI|H[1-6]|TR|PRE|BLOCKQUOTE|TABLE|UL|OL)$/.test(tag);
+        if (block) nl();
+        if (/^H[1-6]$/.test(tag)) s += '#'.repeat(+tag[1]) + ' ';
+        else if (tag === 'LI') s += '- ';
+        else if (tag === 'TD' || tag === 'TH') s += ' ';
+        walk(n, inPre || tag === 'PRE');
+        if (block) nl();
+      }
+    };
+    walk(root, false);
+    return s.replace(/^[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim(); // 去掉只有空白的行、合并多余空行
+  }
+  // 从选区生成引用：{ text, html, hid }；hid 是选区之前最近一个标题的 id（笔记里的来源链接可以直接定位到那一节）
+  function makeQuote(range) {
+    const frag = range.cloneContents();
+    const holder = document.createElement('div');
+    holder.append(frag);
+    const text = textOf(holder);
+    // 在块边界截断：顶层子节点逐个累加，超过上限就停
+    const keep = document.createElement('div');
+    let len = 0, cut = false;
+    for (const ch of [...holder.childNodes]) {
+      const t = ch.nodeType === 3 ? ch.data : textOf(ch);
+      if (len && len + t.length > QUOTE_MAX) { cut = true; break; }
+      keep.append(ch);
+      len += t.length;
+      if (len > QUOTE_MAX) { cut = true; break; } // 第一个块就超长：整块保留不好看，下面按纯文本截断
+    }
+    const rich = document.createElement('div');
+    clean(keep, rich, false);
+    wrapOrphans(rich);
+    if (cut) rich.append(Object.assign(document.createElement('p'), { textContent: '…' }));
+    let html = rich.innerHTML;
+    let plain = cut ? textOf(keep) + '\n…' : text;
+    if (plain.length > QUOTE_MAX + 200) { plain = plain.slice(0, QUOTE_MAX) + '…'; html = ''; } // 单个超长块：只存纯文本
+    if (html.length > HTML_MAX) html = '';
+    const hasRich = /<(h[1-6]|ul|ol|table|pre|blockquote|strong|em|code|sup|sub|a|img|span|hr)\b/i.test(html);
+    let hid = '';
+    const sc = range.startContainer;
+    const start = sc.nodeType === 1 && sc.childNodes[range.startOffset] ? sc.childNodes[range.startOffset] : sc; // 选区从某个元素的第 N 个子节点开始时，以那个子节点为准
+    const heads = [...document.querySelectorAll('.md h1[id],.md h2[id],.md h3[id],.md h4[id],.md h5[id],.md h6[id]')];
+    for (const h of heads) {
+      if (h.contains(start) || (h.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING)) hid = h.id;
+      else break;
+    }
+    return { text: plain, html: hasRich ? html : '', hid };
+  }
+  const quoteHtml = (n) => (n.quoteHtml ? `<blockquote class="note-q note-rich">${sanitizeHtml(n.quoteHtml)}</blockquote>` : n.quote ? `<blockquote class="note-q">${esc(n.quote)}</blockquote>` : '');
+  const body = (n) => `<label class="todo${n.done ? ' done' : ''}"><input type="checkbox" data-id="${n.id}"${n.done ? ' checked' : ''}><span>${quoteHtml(n)}${esc(n.text)}</span></label>`;
   // 勾选 / 取消勾选；返回是否有改动
   const toggle = (e) => {
     const id = e.target.dataset.id;
@@ -382,13 +521,22 @@
     mine.addEventListener('change', (e) => { if (toggle(e)) refresh(); });
     // 选中文字作为引用（显示为 > 样式），输入框里写自己的想法
     const qbox = panel.querySelector('.note-quote');
-    let quote = '';
-    const setQuote = (t) => { quote = t; qbox.hidden = !t; qbox.querySelector('span').textContent = t; };
+    let quote = null; // { text, html, hid }
+    const setQuote = (q) => {
+      quote = q && (q.text || q.html) ? q : null;
+      qbox.hidden = !quote;
+      const sp = qbox.querySelector('span');
+      qbox.classList.toggle('note-rich', !!(quote && quote.html));
+      if (quote && quote.html) sp.innerHTML = sanitizeHtml(quote.html); else sp.textContent = quote ? quote.text : '';
+    };
     const add = () => {
       const text = ta.value.trim();
       if (!text && !quote) return;
       const now = Date.now();
-      save(load().concat({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), url, title, text, quote, done: false, ts: now, upd: now }));
+      const n = { id: now.toString(36) + Math.random().toString(36).slice(2, 6), url, title, text, quote: quote ? quote.text : '', done: false, ts: now, upd: now };
+      if (quote && quote.html) n.quoteHtml = quote.html;
+      if (quote && quote.hid) n.hid = quote.hid;
+      save(load().concat(n));
       ta.value = '';
       setQuote('');
       refresh();
@@ -411,12 +559,13 @@
     const pop = Object.assign(document.createElement('button'), { id: 'note-pop', type: 'button', textContent: '✎ 记笔记' });
     pop.hidden = true;
     document.body.append(pop);
-    let sel = '';
+    let sel = '', selRange = null;
     const place = () => {
       const s = getSelection();
       const t = s && !s.isCollapsed && md && md.contains(s.anchorNode) && md.contains(s.focusNode) ? s.toString().trim() : '';
       if (!t) { pop.hidden = true; return; }
       sel = t;
+      selRange = s.getRangeAt(0).cloneRange(); // 点「记笔记」时选区已不可依赖，所以先存下来
       pop.hidden = false;
       // 放在选区末尾的右下方：系统菜单在选区上方，选区手柄在末尾正下方，所以再往下让开一段
       const rs = s.getRangeAt(0).getClientRects(), r = rs[rs.length - 1] || s.getRangeAt(0).getBoundingClientRect();
@@ -430,7 +579,7 @@
     pop.addEventListener('mousedown', (e) => e.preventDefault()); // 不让点击清掉选区
     pop.addEventListener('click', () => {
       panel.hidden = false;
-      setQuote(sel.length > 500 ? sel.slice(0, 500) + '…' : sel);
+      setQuote(selRange ? makeQuote(selRange) : { text: sel, html: '', hid: '' });
       pop.hidden = true;
       getSelection().removeAllRanges();
       ta.focus();
@@ -452,7 +601,7 @@
     const all = load().sort((a, b) => b.upd - a.upd);
     const shown = all.filter((n) => !kw || (n.text + ' ' + (n.quote || '') + ' ' + n.title).toLowerCase().includes(kw));
     list.innerHTML = shown.map((n) => `<section class="note" data-id="${n.id}">
-<div class="note-head">${n.url ? `<a href="${esc(n.url)}">${esc(n.title)}</a>` : '<span class="plain">独立待办</span>'}<time>${when(n.upd)}</time>
+<div class="note-head">${n.url ? `<a href="${esc(n.url + (n.hid ? '#' + n.hid : ''))}">${esc(n.title)}</a>` : '<span class="plain">独立待办</span>'}<time>${when(n.upd)}</time>
 <span><button type="button" data-a="edit">编辑</button><button type="button" data-a="del">删除</button></span></div>
 ${editId === n.id ? `<textarea>${esc(n.text)}</textarea><div class="note-foot"><button type="button" data-a="ok">保存</button><button type="button" data-a="cancel">取消</button></div>` : `<div class="note-body">${body(n)}</div>`}</section>`).join('')
       || `<p class="sub">${all.length ? '没有匹配的笔记。' : '还没有笔记。在上面新建一条待办，或打开任意文章，点右下角 ✎ 记一条。'}</p>`;

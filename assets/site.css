@@ -457,3 +457,23 @@ iframe.graph:-webkit-full-screen{width:100vw!important;height:100vh!important;bo
 @media(max-width:799px){
   .tl-panel{left:0;right:0;width:auto;bottom:calc(50px + env(safe-area-inset-bottom,0px));max-height:55vh;border-radius:12px 12px 0 0;border-width:1px 0 0}
 }
+
+/* ---- 笔记里的富文本引用（保留标题层级、列表、表格、代码、公式） ---- */
+.note-q.note-rich,.note-rich{white-space:normal;line-height:1.6;color:var(--fg)}
+.note-rich>:first-child{margin-top:0}.note-rich>:last-child{margin-bottom:0}
+.note-rich p{margin:.35em 0}
+.note-rich h1,.note-rich h2,.note-rich h3,.note-rich h4,.note-rich h5,.note-rich h6{margin:.55em 0 .3em;line-height:1.35;font-weight:700}
+.note-rich h1{font-size:1.3em}.note-rich h2{font-size:1.2em}.note-rich h3{font-size:1.1em}.note-rich h4{font-size:1em}
+.note-rich h5{font-size:.95em;color:var(--sub)}.note-rich h6{font-size:.9em;color:var(--sub)}
+.note-rich ul,.note-rich ol{margin:.35em 0;padding-left:1.4em}
+.note-rich pre{margin:.4em 0;padding:6px 8px;overflow:auto;border:1px solid var(--bd);border-radius:6px;font-size:.88em;white-space:pre}
+.note-rich code{font-size:.9em}
+.note-rich table{border-collapse:collapse;font-size:.9em;display:block;overflow-x:auto}
+.note-rich th,.note-rich td{border:1px solid var(--bd);padding:2px 8px}
+.note-rich img{max-width:100%;height:auto}
+.note-rich blockquote{margin:.4em 0;padding-left:10px;border-left:3px solid var(--bd);color:var(--sub)}
+.note-rich .katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden}
+.note-rich a{color:var(--accent)}
+.note-rich pre{background:var(--code)}
+.note-rich code{background:var(--code);padding:0 4px;border-radius:4px}
+.note-rich pre code{background:none;padding:0}

@@ -162,7 +162,7 @@ window.addEventListener('DOMContentLoaded', () => {
 // 笔记汇总页：内容由 site.js 从 localStorage 渲染
 export function notesPage(cfg) {
   const body = `<h1>📝 笔记</h1><p class="sub">笔记只保存在当前浏览器（本机），点标题回到对应文章；建议定期导出备份。</p><div id="notes-root"></div>`;
-  return layout(cfg, { title: '笔记', body });
+  return layout(cfg, { title: '笔记', body, math: true }); // math：引用里可能有公式，需要 katex.css
 }
 
 // 3DKG 列表页：和 RoadMap 页一样是一个个小方块 —— All（整站图谱）+ 每张 RoadMap 一个；点开后再进入对应的 3D 图

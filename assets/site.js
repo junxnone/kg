@@ -810,6 +810,18 @@ ${editId === n.id ? `<textarea>${esc(n.text)}</textarea><div class="note-foot"><
   });
 })();
 
+// ---- 手机底部栏：快捷菜单 ----
+(() => {
+  const btn = document.getElementById('menu-btn');
+  const menu = document.getElementById('quick-menu');
+  if (!btn || !menu) return;
+  const set = (open) => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); set(menu.hidden); });
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  addEventListener('pageshow', (e) => { if (e.persisted) set(false); });
+})();
+
 // ---- :type=code 嵌入：按 data-src 抓取文本 ----
 document.querySelectorAll('.embed-code[data-src]').forEach((el) => {
   const code = el.querySelector('code');

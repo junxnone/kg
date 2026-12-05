@@ -37,6 +37,16 @@ ${head}
   </nav>
   <form class="q" action="${b}search.html"><input name="q" type="search" placeholder="搜索全部文章…" aria-label="搜索"></form>
   <button id="rand" type="button" title="随机打开一篇文章" aria-label="随机文章">🎲</button>
+  <button id="menu-btn" type="button" title="快捷菜单" aria-label="快捷菜单" aria-haspopup="true" aria-expanded="false">☰</button>
+  <div id="quick-menu" hidden>
+    <a href="${b}tree.html">🌲 树形浏览</a>
+    <a href="${b}recent.html">🆕 最近</a>
+    <a href="${b}roadmap/">🗺️ RoadMap</a>
+    <a href="${b}timeline/">⏳ Timeline</a>
+    <a href="${b}tags/">🏷️ 标签</a>
+    <a href="${b}graph.html">🧊 3DKG</a>
+    <a href="${b}notes.html">📝 笔记</a>
+  </div>
 </header>
 <div class="wrap${sidebar ? ' with-side' : ''}">
 ${sidebar ? '<aside id="side"><div class="side-tools"><input id="tree-filter" type="search" placeholder="过滤文章…" autocomplete="off" aria-label="过滤文章"><button id="tree-locate" type="button" title="定位当前文章" aria-label="定位当前文章">◎</button></div><div id="tree" class="side-inner">加载中…</div></aside>' : ''}

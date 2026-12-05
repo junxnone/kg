@@ -382,6 +382,16 @@ body.top-hidden #side{top:0}
   .md :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:16px}   /* 顶部不再有顶栏，锚点跳转不用留 60px */
 }
 
+/* 手机底部栏：骰子右侧的快捷菜单（桌面有顶部导航，不显示） */
+#menu-btn,#quick-menu{display:none}
+@media(max-width:799px){
+  #menu-btn{display:block;flex:none;border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:6px;cursor:pointer;padding:2px 10px;font-size:1em;line-height:1.4}
+  #menu-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+  #quick-menu:not([hidden]){display:flex;flex-direction:column;position:absolute;right:12px;bottom:100%;margin-bottom:6px;min-width:150px;padding:4px 0;background:var(--bg);border:1px solid var(--bd);border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+  #quick-menu a{padding:10px 16px;color:var(--fg);white-space:nowrap;text-decoration:none}
+  #quick-menu a:active{background:var(--chip)}
+}
+
 /* 笔记面板：全部笔记 / 关闭 / 保存 都在底部，按钮大小一致，保存在最右 */
 .note-foot a,.note-foot button{display:inline-flex;align-items:center;box-sizing:border-box;padding:2px 10px;border:1px solid var(--bd);border-radius:4px;background:transparent;color:var(--fg);font-size:.85em;line-height:1.5;text-decoration:none;cursor:pointer;white-space:nowrap}
 .note-foot a:hover{border-color:var(--accent);color:var(--accent)}

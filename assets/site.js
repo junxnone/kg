@@ -799,9 +799,18 @@ ${editId === n.id ? `<textarea>${esc(n.text)}</textarea><div class="note-foot"><
     try {
       const [list] = await Promise.all([load(), new Promise((r) => setTimeout(r, MIN_MS))]);
       const cur = decodeURIComponent(location.pathname);
-      let h;
-      do h = list[Math.floor(Math.random() * list.length)];
-      while (list.length > 1 && decodeURIComponent(base + h) === cur);
+      // 不放回抽样：已抽过的记在 localStorage，抽完一整轮再重置；当前页始终排除
+      const KEY = 'kg-rand-seen';
+      let seen = [];
+      try { seen = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+      const inList = new Set(list);
+      seen = new Set(seen.filter((x) => inList.has(x))); // 丢弃已不存在的文章
+      const notCur = (x) => list.length < 2 || decodeURIComponent(base + x) !== cur;
+      let pool = list.filter((x) => !seen.has(x) && notCur(x));
+      if (!pool.length) { seen.clear(); pool = list.filter(notCur); }
+      const h = pool[Math.floor(Math.random() * pool.length)];
+      seen.add(h);
+      try { localStorage.setItem(KEY, JSON.stringify([...seen])); } catch {}
       location.href = base + h;
     } catch {
       ov.remove();

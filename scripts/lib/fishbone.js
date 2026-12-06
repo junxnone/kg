@@ -59,7 +59,9 @@ const link = (text, href) =>
 
 export function fishboneHtml({ levels, tree }, title) {
   let done = 0, todo = 0;
-  const slots = levels.map((lv) => {
+  const toc = []; // 页面目录：层次（l2）+ 主题（l3），id 是 ASCII 的 fb-N / fb-N-M
+  const slots = levels.map((lv, li) => {
+    toc.push({ level: 2, id: `fb-${li}`, text: lv.title });
     const d = lv.groups.reduce((a, g) => a + g.items.filter((x) => x.done).length, 0);
     const t = lv.groups.reduce((a, g) => a + g.items.filter((x) => x.done === false).length, 0);
     done += d; todo += t;
@@ -68,7 +70,9 @@ export function fishboneHtml({ levels, tree }, title) {
     const small = !tree || cnt ? `<small>${tree ? `${cnt} 项` : `已创建 ${d} / 未创建 ${t}`}</small>` : '';
     const groups = lv.groups
       .filter((g) => g.items.length || tree)
-      .map((g) => {
+      .map((g, gi) => {
+        const gid = `fb-${li}-${gi}`;
+        toc.push({ level: 3, id: gid, text: g.name });
         const chips = g.items.map((x) => {
           const kind = x.done === null ? 'plain' : x.done ? 'done' : 'todo';
           // 事件小块（Timeline 页）：data-ev 是事件序号（点开详情面板），title 是悬停提示
@@ -77,12 +81,12 @@ export function fishboneHtml({ levels, tree }, title) {
             ? `<a class="fb-chip ${kind}" href="${esc(x.href)}"${extra}${/^https?:/i.test(x.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(x.text)}</a>`
             : `<span class="fb-chip ${kind}"${extra}>${esc(x.text)}</span>`;
         }).join('');
-        return `<div class="fb-grp"><div class="fb-gname">${link(g.name, g.href)}</div><div class="fb-items">${chips}</div></div>`;
+        return `<div class="fb-grp" id="${gid}"><div class="fb-gname">${link(g.name, g.href)}</div><div class="fb-items">${chips}</div></div>`;
       }).join('');
-    return `<div class="fb-slot"><div class="fb-block" data-d="${d}" data-t="${t}"><div class="fb-lv">${link(lv.title, lv.href)}${small}</div>${groups}</div></div>`;
+    return `<div class="fb-slot"><div class="fb-block" id="fb-${li}" data-d="${d}" data-t="${t}"><div class="fb-lv">${link(lv.title, lv.href)}${small}</div>${groups}</div></div>`;
   });
   return {
     html: `<div class="fb-board" data-tree="${tree ? 1 : 0}">${slots.join('')}<div class="fb-head">${esc(title)}</div></div>`,
-    done, todo, levels: levels.length, tree,
+    done, todo, levels: levels.length, tree, toc,
   };
 }

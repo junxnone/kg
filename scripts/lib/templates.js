@@ -285,7 +285,7 @@ export function roadmapPage(cfg, it) {
 <div class="fb-legend">${lg}<a href="${b}${it.a.repo}/${enc(it.a.file)}.html">查看原文</a></div>
 <div class="fb"><div class="fb-wrap">${it.html}</div></div>
 <script src="${b}assets/fishbone.js" defer></script>`;
-  return layout(cfg, { title: it.a.title, body, cls: 'roadmap' });
+  return layout(cfg, { title: it.a.title, body, toc: it.toc, cls: 'roadmap' });
 }
 
 // 卡片列表（RoadMap / Timeline / 3DKG）上方的过滤框，过滤逻辑在 assets/site.js（按卡片文字匹配，空格分隔的词都要命中）

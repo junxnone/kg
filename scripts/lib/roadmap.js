@@ -23,6 +23,7 @@ export function buildRoadmaps(cfg, articles, resolve) {
       a,
       repo: cfg.repos.find((r) => r.name === a.repo),
       html: fb.html,
+      toc: fb.toc,
       parsed,
       tree: fb.tree,
       done: fb.done,

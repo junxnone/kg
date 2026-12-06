@@ -270,6 +270,7 @@ aside.toc-nav{background:var(--bg);border-radius:6px;box-shadow:0 1px 6px rgba(0
 .fb-wrap{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .fb-board{position:relative;padding:84px 0 44px 100px;max-width:1180px}
 .fb-slot{padding:0 0 30px 0}
+.fb-block,.fb-grp{scroll-margin-top:70px}   /* TOC 跳转时不被顶栏挡住 */
 .fb-block{border-left:4px solid var(--fb-bone);padding:6px 0 6px 14px;position:relative;margin-left:6px}
 .fb-lv{display:inline-block;background:var(--fb-bone);color:#fff;font-weight:bold;font-size:14px;padding:3px 12px;border-radius:14px;margin:0 0 8px -28px}
 .fb-lv small{font-weight:normal;opacity:.85;margin-left:6px}

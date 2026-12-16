@@ -162,7 +162,7 @@ aside.toc-nav{background:var(--bg);border-radius:6px;box-shadow:0 1px 6px rgba(0
 /* local notes */
 /* 手机：输入框字号 < 16px 时 iOS 会在聚焦时自动放大页面；统一到 16px */
 @media(pointer:coarse){#note-panel textarea,.note textarea,.notes-new input,.notes-tools input{font-size:16px}}
-#note-panel,#note-pop{max-width:calc(100vw - 16px)}
+#note-panel,#note-pop,#find-pop{max-width:calc(100vw - 16px)}
 .note-q,.todo>span,.note-item,.note-body{overflow-wrap:anywhere}
 #note-btn{position:fixed;right:15px;bottom:150px;width:35px;height:35px;padding:0;z-index:20;border:2px solid var(--fg);border-radius:4px;color:var(--fg);background:transparent;cursor:pointer;font:bold 16px/30px sans-serif;text-align:center}
 #note-btn.has{color:var(--accent);border-color:var(--accent)}
@@ -192,8 +192,9 @@ aside.toc-nav{background:var(--bg);border-radius:6px;box-shadow:0 1px 6px rgba(0
 @keyframes dice-spin{from{transform:rotateX(0) rotateY(0) rotateZ(0) scale(.6)}60%{transform:rotateX(calc(var(--rx,720deg)*.75)) rotateY(calc(var(--ry,1080deg)*.75)) rotateZ(180deg) scale(1.15)}to{transform:rotateX(var(--rx,720deg)) rotateY(var(--ry,1080deg)) rotateZ(360deg) scale(1)}}
 @keyframes dice-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.dice{animation:none}}
-#note-pop{position:fixed;z-index:30;padding:9px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:.95em;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#note-pop[hidden]{display:none}
+#note-pop,#find-pop{position:fixed;z-index:30;padding:9px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:.95em;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#find-pop{background:var(--bg);color:var(--fg);border:1px solid var(--accent)}
+#note-pop[hidden],#find-pop[hidden]{display:none}
 .notes-new{display:flex;gap:8px;margin:12px 0}
 .notes-new input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
 .notes-new input:focus{border-color:var(--accent);outline:0}
@@ -504,3 +505,21 @@ mark.find-hit.on{background:#ff9f1c;outline:2px solid #ff9f1c}
 [data-theme=dark] mark.find-hit{background:#7a6a1a;color:#f3f4f6}
 [data-theme=dark] mark.find-hit.on{background:#c97a0a;outline-color:#c97a0a}
 @media(max-width:799px){#find-btn{bottom:240px}#find-bar{top:54px;right:8px}}
+
+/* 右下浮动按钮：贴右边界，自下而上：回到顶部 → 主题 → 笔记 → 目录 → (手机：文章树) → 页内搜索 */
+#scroll-btn,#theme,#toc-toggle,#kg-toggle,#note-btn,#find-btn{right:0;border-right-width:0;border-radius:4px 0 0 4px}
+aside.toc-nav,#note-panel{right:45px}
+#scroll-btn{bottom:15px}
+#theme{bottom:60px}
+#note-btn{bottom:105px}
+#toc-toggle{bottom:150px}
+#find-btn{bottom:195px}
+@media(max-width:799px){
+  #side{right:45px}
+  #scroll-btn{bottom:15px}
+  #theme{bottom:60px}
+  #note-btn{bottom:105px}
+  #toc-toggle{bottom:150px}
+  #kg-toggle{bottom:195px}
+  #find-btn{bottom:240px}
+}

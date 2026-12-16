@@ -493,11 +493,11 @@
     return true;
   };
 
-  // ---- 文章页：快速记笔记 ----
-  if (document.body.classList.contains('article')) {
+  // ---- 所有页面（除笔记汇总页）：快速记笔记 ----
+  if (!document.getElementById('notes-root')) {
     const url = decodeURIComponent(location.pathname);
     const title = document.title.split(' · ')[0];
-    const btn = Object.assign(document.createElement('button'), { id: 'note-btn', type: 'button', textContent: '✎', title: '给这篇文章记笔记' });
+    const btn = Object.assign(document.createElement('button'), { id: 'note-btn', type: 'button', textContent: '✎', title: '记笔记' });
     const panel = document.createElement('div');
     panel.id = 'note-panel';
     panel.hidden = true;
@@ -558,21 +558,37 @@
     const md = document.querySelector('.md');
     const pop = Object.assign(document.createElement('button'), { id: 'note-pop', type: 'button', textContent: '✎ 记笔记' });
     pop.hidden = true;
-    document.body.append(pop);
+    // 旁边再放一个「搜索」：把选中文字交给页内搜索（window.kgFind，仅有正文的文章页提供）
+    const fpop = Object.assign(document.createElement('button'), { id: 'find-pop', type: 'button', textContent: '🔍 搜索' });
+    fpop.hidden = true;
+    document.body.append(pop, fpop);
     let sel = '', selRange = null;
     const place = () => {
       const s = getSelection();
       const t = s && !s.isCollapsed && md && md.contains(s.anchorNode) && md.contains(s.focusNode) ? s.toString().trim() : '';
-      if (!t) { pop.hidden = true; return; }
+      if (!t) { pop.hidden = true; fpop.hidden = true; return; }
       sel = t;
       selRange = s.getRangeAt(0).cloneRange(); // 点「记笔记」时选区已不可依赖，所以先存下来
       pop.hidden = false;
+      fpop.hidden = !window.kgFind;
       // 放在选区末尾的右下方：系统菜单在选区上方，选区手柄在末尾正下方，所以再往下让开一段
       const rs = s.getRangeAt(0).getClientRects(), r = rs[rs.length - 1] || s.getRangeAt(0).getBoundingClientRect();
-      const w = pop.offsetWidth, h = pop.offsetHeight;
-      pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w + 8)) + 'px';
-      pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.bottom + 34)) + 'px';
+      const gap = fpop.hidden ? 0 : 6;
+      const w = pop.offsetWidth + gap + (fpop.hidden ? 0 : fpop.offsetWidth), h = pop.offsetHeight;
+      const left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w + 8));
+      const top = Math.max(8, Math.min(innerHeight - h - 8, r.bottom + 34)) + 'px';
+      pop.style.left = left + 'px';
+      pop.style.top = top;
+      fpop.style.left = left + pop.offsetWidth + gap + 'px';
+      fpop.style.top = top;
     };
+    fpop.addEventListener('mousedown', (e) => e.preventDefault());
+    fpop.addEventListener('click', () => {
+      const q = sel.replace(/\s+/g, ' ').slice(0, 100);
+      pop.hidden = true; fpop.hidden = true;
+      getSelection().removeAllRanges();
+      window.kgFind(q);
+    });
     let pt;
     document.addEventListener('selectionchange', () => { clearTimeout(pt); pt = setTimeout(place, 150); });
     addEventListener('scroll', () => { if (!pop.hidden) place(); }, { passive: true }); // 滚动时跟随选区
@@ -580,7 +596,7 @@
     pop.addEventListener('click', () => {
       panel.hidden = false;
       setQuote(selRange ? makeQuote(selRange) : { text: sel, html: '', hid: '' });
-      pop.hidden = true;
+      pop.hidden = true; fpop.hidden = true;
       getSelection().removeAllRanges();
       ta.focus();
     });
@@ -1306,6 +1322,8 @@ window.kgMarkmapFull = (make) => {
     if (b.hasAttribute('data-x')) close(); else if (marks.length) show(cur + +b.dataset.d);
   });
   btn.addEventListener('click', () => (bar.hidden ? open() : close()));
+  // 供「选中文字 → 搜索」调用：打开搜索框并立即搜索
+  window.kgFind = (q) => { open(); input.value = q; run(); };
   document.addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;

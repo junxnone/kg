@@ -378,8 +378,8 @@ body.top-hidden #side{top:0}
   #note-panel{bottom:15px}
   aside.toc-nav{bottom:0;max-height:calc(100% - 160px - env(safe-area-inset-bottom,0px))}
   #side{bottom:0;max-height:calc(100% - 160px - env(safe-area-inset-bottom,0px))}
-  #theme,#toc-toggle,#kg-toggle,#scroll-btn,#note-btn,#note-panel,aside.toc-nav,#side{translate:0 calc(-50px - env(safe-area-inset-bottom,0px));transition:translate .25s ease;will-change:translate}
-  body.top-hidden :is(#theme,#toc-toggle,#kg-toggle,#scroll-btn,#note-btn,#note-panel,aside.toc-nav,#side){translate:0 0}
+  #theme,#toc-toggle,#kg-toggle,#scroll-btn,#note-btn,#find-btn,#note-panel,aside.toc-nav,#side{translate:0 calc(-50px - env(safe-area-inset-bottom,0px));transition:translate .25s ease;will-change:translate}
+  body.top-hidden :is(#theme,#toc-toggle,#kg-toggle,#scroll-btn,#note-btn,#find-btn,#note-panel,aside.toc-nav,#side){translate:0 0}
   .md :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:16px}   /* 顶部不再有顶栏，锚点跳转不用留 60px */
 }
 
@@ -488,3 +488,19 @@ iframe.graph:-webkit-full-screen{width:100vw!important;height:100vh!important;bo
 .note-rich pre{background:var(--code)}
 .note-rich code{background:var(--code);padding:0 4px;border-radius:4px}
 .note-rich pre code{background:none;padding:0}
+
+/* 文章页内搜索 */
+#find-btn{position:fixed;right:15px;bottom:195px;width:35px;height:35px;padding:0;z-index:20;border:2px solid var(--fg);border-radius:4px;color:var(--fg);background:transparent;cursor:pointer;text-align:center;font:16px/30px sans-serif}
+#find-btn:hover{opacity:.7}
+#find-btn.open{border-color:var(--accent)}
+#find-bar{position:fixed;top:58px;right:15px;z-index:25;display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.25);font-size:.9em}
+#find-bar[hidden]{display:none}
+#find-bar input{width:min(220px,40vw);padding:4px 8px;border:1px solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit}
+#find-bar .find-n{min-width:3.6em;text-align:center;color:var(--sub);white-space:nowrap}
+#find-bar button{padding:2px 8px;border:1px solid var(--bd);border-radius:4px;background:transparent;color:var(--fg);cursor:pointer;font:inherit}
+#find-bar button:hover{background:var(--chip)}
+mark.find-hit{background:#ffe066;color:#1f2328;border-radius:2px;padding:0}
+mark.find-hit.on{background:#ff9f1c;outline:2px solid #ff9f1c}
+[data-theme=dark] mark.find-hit{background:#7a6a1a;color:#f3f4f6}
+[data-theme=dark] mark.find-hit.on{background:#c97a0a;outline-color:#c97a0a}
+@media(max-width:799px){#find-btn{bottom:240px}#find-bar{top:54px;right:8px}}

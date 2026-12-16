@@ -1226,3 +1226,90 @@ window.kgMarkmapFull = (make) => {
   input.addEventListener('input', apply);
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; apply(); } });
 })();
+
+// ---- 文章页内搜索：按 / 或点右下 🔍 打开；只搜正文（.md），Enter / Shift+Enter 跳下一个 / 上一个，Esc 关闭 ----
+(() => {
+  const md = document.querySelector('article .md');
+  if (!md) return;
+  const btn = document.createElement('button');
+  btn.id = 'find-btn';
+  btn.type = 'button';
+  btn.textContent = '🔍';
+  btn.title = '页内搜索（/）';
+  btn.setAttribute('aria-label', '页内搜索');
+  const bar = document.createElement('div');
+  bar.id = 'find-bar';
+  bar.hidden = true;
+  bar.innerHTML = '<input type="text" placeholder="在本文中查找…" autocomplete="off" spellcheck="false" aria-label="在本文中查找"><span class="find-n"></span><button type="button" data-d="-1" title="上一个（Shift+Enter）" aria-label="上一个">↑</button><button type="button" data-d="1" title="下一个（Enter）" aria-label="下一个">↓</button><button type="button" data-x title="关闭（Esc）" aria-label="关闭">✕</button>';
+  document.body.append(btn, bar);
+  const input = bar.querySelector('input'), nEl = bar.querySelector('.find-n');
+  const SKIP = '.katex,.kg-tl,.markmap,svg,script,style,mark.find-hit';
+  let marks = [], cur = -1;
+
+  const clear = () => {
+    const parents = new Set();
+    for (const m of marks) { parents.add(m.parentNode); m.replaceWith(document.createTextNode(m.textContent)); }
+    parents.forEach((p) => p && p.normalize());
+    marks = []; cur = -1;
+  };
+  const show = (i) => {
+    if (!marks.length) { nEl.textContent = input.value ? '无结果' : ''; return; }
+    cur = (i + marks.length) % marks.length;
+    marks.forEach((m, k) => m.classList.toggle('on', k === cur));
+    const m = marks[cur];
+    for (let d = m.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    m.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    nEl.textContent = `${cur + 1} / ${marks.length}`;
+  };
+  const run = () => {
+    clear();
+    const q = input.value.trim().toLowerCase();
+    if (!q) { nEl.textContent = ''; return; }
+    const nodes = [];
+    const tw = document.createTreeWalker(md, NodeFilter.SHOW_TEXT, {
+      acceptNode: (t) => (t.parentElement && t.parentElement.closest(SKIP)) || !t.nodeValue.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    for (let t; (t = tw.nextNode());) nodes.push(t);
+    for (const t of nodes) {
+      if (marks.length >= 2000) break;
+      const s = t.nodeValue, low = s.toLowerCase();
+      let i = low.indexOf(q);
+      if (i < 0) continue;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      while (i >= 0 && marks.length < 2000) {
+        if (i > last) frag.append(s.slice(last, i));
+        const m = document.createElement('mark');
+        m.className = 'find-hit';
+        m.textContent = s.slice(i, i + q.length);
+        frag.append(m); marks.push(m);
+        last = i + q.length;
+        i = low.indexOf(q, last);
+      }
+      if (last < s.length) frag.append(s.slice(last));
+      t.replaceWith(frag);
+    }
+    show(0);
+  };
+  const open = () => { bar.hidden = false; input.focus(); input.select(); btn.classList.add('open'); };
+  const close = () => { bar.hidden = true; btn.classList.remove('open'); clear(); input.value = ''; nEl.textContent = ''; };
+
+  let timer;
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 150); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); if (marks.length) show(cur + (e.shiftKey ? -1 : 1)); else run(); }
+    else if (e.key === 'Escape') close();
+  });
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-x')) close(); else if (marks.length) show(cur + +b.dataset.d);
+  });
+  btn.addEventListener('click', () => (bar.hidden ? open() : close()));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    e.preventDefault(); open();
+  });
+})();
